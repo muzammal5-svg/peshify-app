@@ -116,26 +116,49 @@ function MembersView() {
     const password = generateTempPassword();
 
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData?.session?.access_token;
-
-      const res = await fetch("/api/members/create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-          full_name: fullName.trim(),
-          role,
-          temp_password: password,
-        }),
+      // 1. Try direct Supabase RPC create_chamber_member if installed
+      let memberCreated = false;
+      const { data: rpcData, error: rpcErr } = await (supabase as any).rpc("create_chamber_member", {
+        p_email: email.trim(),
+        p_full_name: fullName.trim(),
+        p_role: role,
+        p_temp_password: password,
       });
 
-      const resData = await res.json();
-      if (!res.ok) {
-        throw new Error(resData.error || t("common.error"));
+      if (!rpcErr && rpcData?.success) {
+        memberCreated = true;
+      } else if (rpcErr && !rpcErr.message?.toLowerCase().includes("function") && !rpcErr.message?.toLowerCase().includes("not found")) {
+        throw new Error(rpcErr.message);
+      }
+
+      // 2. If RPC not installed, call internal API route
+      if (!memberCreated) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+
+        const res = await fetch("/api/members/create", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+            full_name: fullName.trim(),
+            role,
+            temp_password: password,
+          }),
+        });
+
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error("Member creation service is initializing. Please run the database update or try again.");
+        }
+
+        const resData = await res.json();
+        if (!res.ok) {
+          throw new Error(resData.error || t("common.error"));
+        }
       }
 
       setTempPassword(password);
@@ -152,25 +175,38 @@ function MembersView() {
   };
 
   const handleRemoveMember = async (userId: string, memberName: string) => {
-    if (!canMutate) return;
+    if (!canMutate || !profile?.firm_id) return;
     if (!window.confirm(`${t("members.removeConfirm")} (${memberName})`)) return;
 
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData?.session?.access_token;
+      // 1. Direct supabase update first
+      const { error: directErr } = await supabase
+        .from("profiles")
+        .update({ is_active: false })
+        .eq("id", userId)
+        .eq("firm_id", profile.firm_id);
 
-      const res = await fetch("/api/members/remove", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ user_id: userId }),
-      });
+      if (directErr) {
+        // Fallback to API route
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
 
-      const resData = await res.json();
-      if (!res.ok) {
-        throw new Error(resData.error || t("common.error"));
+        const res = await fetch("/api/members/remove", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ user_id: userId }),
+        });
+
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          const resData = await res.json();
+          if (!res.ok) {
+            throw new Error(resData.error || t("common.error"));
+          }
+        }
       }
 
       toast.success(t("members.memberRemoved"));

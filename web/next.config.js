@@ -1,12 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "export",        // Static export — required for Capacitor
-  trailingSlash: true,     // /cases/ instead of /cases — safer for static hosting
+  output: process.env.NEXT_EXPORT === "true" ? "export" : undefined,
+  trailingSlash: true,
   images: {
-    unoptimized: true,     // Required for static export
+    unoptimized: true,
   },
-  // No server actions, API routes, or SSR.
-  // All data via supabase-js on the client.
 };
 
 module.exports = nextConfig;

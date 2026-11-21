@@ -97,16 +97,18 @@ function RegisterForm() {
         }),
       });
 
-      const resData = await resp.json();
-      if (!resp.ok) {
-        if (resp.status === 409 || resData?.error?.toLowerCase().includes("already")) {
-          setError(t("auth.alreadyRegistered") || "An account with this email already exists. Please sign in.");
-          setLoading(false);
-          return;
+      const contentType = resp.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const resData = await resp.json();
+        if (!resp.ok) {
+          if (resp.status === 409 || resData?.error?.toLowerCase().includes("already")) {
+            setError(t("auth.alreadyRegistered") || "An account with this email already exists. Please sign in.");
+            setLoading(false);
+            return;
+          }
+        } else if (resData?.success) {
+          registrationSuccess = true;
         }
-        // Try fallback to standard signUp if internal API route is somehow disabled
-      } else if (resData?.success) {
-        registrationSuccess = true;
       }
     } catch {
       // Network or runtime fallback
