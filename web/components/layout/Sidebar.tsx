@@ -221,14 +221,16 @@ export function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }: 
               title={isCollapsed ? "Admin Control" : undefined}
               className={cn(
                 "group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all duration-150 whitespace-nowrap text-xs",
-                "bg-primary/10 text-primary hover:bg-primary/20 border border-primary/25 font-semibold"
+                pathname.startsWith("/admin")
+                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  : "text-primary bg-primary/10 hover:bg-primary/20 border border-primary/20 font-medium"
               )}
             >
-              <ShieldCheck className="w-4 h-4 flex-shrink-0" />
+              <ShieldCheck className={cn("w-4 h-4 flex-shrink-0", pathname.startsWith("/admin") ? "text-primary-foreground" : "text-primary")} />
               {!isCollapsed && (
                 <>
-                  <span className="flex-1 truncate">{t("nav.admin") || "Admin"}</span>
-                  <ChevronRight className="w-3.5 h-3.5 opacity-60 flex-shrink-0 rtl:rotate-180" />
+                  <span className="flex-1 truncate">{t("nav.admin") || "Admin Control"}</span>
+                  <ChevronRight className={cn("w-3.5 h-3.5 flex-shrink-0 rtl:rotate-180", pathname.startsWith("/admin") ? "opacity-90" : "opacity-60")} />
                 </>
               )}
             </Link>

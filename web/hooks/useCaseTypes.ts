@@ -8,7 +8,6 @@ import type { CaseType } from "@/types/supabase";
 export function useCaseTypes() {
   const { profile } = useAuth();
   const firmId = profile?.firm_id;
-  const isSuper = profile?.role === "super_admin";
 
   return useQuery({
     queryKey: ["case-types", firmId],
@@ -17,7 +16,7 @@ export function useCaseTypes() {
         .select("*")
         .order("name", { ascending: true });
 
-      if (firmId && !isSuper) {
+      if (firmId) {
         q = q.eq("firm_id", firmId);
       }
 
@@ -25,7 +24,7 @@ export function useCaseTypes() {
       if (error) throw error;
       return (data as CaseType[]) ?? [];
     },
-    enabled: !!firmId || isSuper,
+    enabled: !!firmId,
     staleTime: 1000 * 60 * 10,
   });
 }

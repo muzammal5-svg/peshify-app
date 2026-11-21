@@ -181,9 +181,14 @@ export function MobileHeader({ title, showBack, actions, className }: MobileHead
                   <Link
                     href="/admin"
                     onClick={() => setMenuOpen(false)}
-                    className="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-150 bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 min-h-[44px]"
+                    className={cn(
+                      "group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-150 min-h-[44px]",
+                      pathname.startsWith("/admin")
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
+                    )}
                   >
-                    <ShieldCheck className="w-5 h-5 text-primary" strokeWidth={1.75} />
+                    <ShieldCheck className={cn("w-5 h-5", pathname.startsWith("/admin") ? "text-primary-foreground" : "text-primary")} strokeWidth={1.75} />
                     <span className="flex-1 truncate">Admin Control</span>
                   </Link>
                 </div>

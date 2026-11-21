@@ -728,7 +728,7 @@ function AdminDashboard() {
                 ))}
 
                 {totalPaymentPages > 1 && (
-                  <div className="flex items-center justify-between pt-3 px-1 text-xs text-muted border-t border-slate-200">
+                  <div className="flex items-center justify-between pt-3 px-1 text-xs text-muted-foreground border-t border-border">
                     <span>
                       Showing {(paymentPage - 1) * PAYMENTS_PER_PAGE + 1} to {Math.min(paymentPage * PAYMENTS_PER_PAGE, filteredPayments.length)} of {filteredPayments.length} entries
                     </span>
@@ -903,7 +903,7 @@ function AdminDashboard() {
                 })}
 
                 {totalFirmPages > 1 && (
-                  <div className="flex items-center justify-between pt-3 px-1 text-xs text-muted border-t border-slate-200">
+                  <div className="flex items-center justify-between pt-3 px-1 text-xs text-muted-foreground border-t border-border">
                     <span>
                       Showing {(firmPage - 1) * FIRMS_PER_PAGE + 1} to {Math.min(firmPage * FIRMS_PER_PAGE, filteredFirms.length)} of {filteredFirms.length} firms
                     </span>
@@ -1215,7 +1215,7 @@ function AdminDashboard() {
           title="Reject Payment Submission"
         >
           <div className="space-y-4">
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               Please provide a clear reason for rejecting this payment (e.g. invalid transaction ID, incorrect deposit amount). The firm owner will see this feedback.
             </p>
             <Input
@@ -1252,7 +1252,7 @@ function AdminDashboard() {
           title={`Extend Subscription: ${extendFirm.name}`}
         >
           <div className="space-y-4">
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               Add days to this firm&apos;s active subscription. This is ideal for manual offline renewals or goodwill extensions.
             </p>
             <Input
@@ -1395,7 +1395,7 @@ function AdminDashboard() {
           title={`Edit Setting: ${editSetting.key}`}
         >
           <form onSubmit={handleSaveSetting} className="space-y-4">
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               Enter the new value for <code className="font-mono bg-secondary px-1 py-0.5 rounded text-foreground">{editSetting.key}</code>:
             </p>
             <Input
