@@ -207,9 +207,12 @@ function NotesTab({ caseId, readOnly = false }: { caseId: string; readOnly?: boo
     if (!body.trim() || !profile) return;
     setSaving(true);
     try {
-      await addNote.mutateAsync({ firm_id: profile.firm_id, body: body.trim(), created_by: profile.id });
+      await addNote.mutateAsync({ firm_id: profile.firm_id, body: body.trim(), note: body.trim(), created_by: profile.id });
       setBody("");
-    } catch { toast.error(t("common.error")); }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : (err as { message?: string })?.message || t("common.error");
+      toast.error(t("common.error"), msg);
+    }
     finally { setSaving(false); }
   }
 
@@ -230,17 +233,17 @@ function NotesTab({ caseId, readOnly = false }: { caseId: string; readOnly?: boo
         !notes?.length ? <EmptyState icon={FileText} title={t("common.noData")} className="py-8" /> :
         <div className="space-y-2">
           {notes.map(n => (
-            <div key={n.id} className="bg-[#0F1117] rounded-xl border border-white/[0.08] p-3 space-y-1 shadow-xs">
+            <div key={n.id} className="bg-card rounded-xl border border-border p-3 space-y-1 shadow-xs">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-sm text-zinc-200 flex-1">{n.body}</p>
+                <p className="text-sm text-foreground flex-1 whitespace-pre-wrap">{n.body || (n as any).note}</p>
                 {isAdminOrAbove && !readOnly && (
                   <button onClick={() => setConfirmNote(n.id)} {...lock}
-                    className="text-zinc-500 hover:text-rose-400 transition-colors flex-shrink-0 disabled:opacity-40">
+                    className="text-muted-foreground hover:text-danger transition-colors flex-shrink-0 disabled:opacity-40">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
-              <p className="text-[10px] text-zinc-500">
+              <p className="text-[10px] text-muted-foreground">
                 {n.author?.full_name ?? "—"} · {fmtDate(n.created_at)}
               </p>
             </div>

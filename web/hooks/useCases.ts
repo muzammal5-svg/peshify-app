@@ -268,8 +268,13 @@ export function useSoftDeleteCase() {
 export function useAddCaseNote(caseId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { firm_id: string; body: string; created_by: string }) => {
-      const { data, error } = await insert.caseNote({ ...payload, case_id: caseId });
+    mutationFn: async (payload: { firm_id: string; body: string; created_by: string; note?: string }) => {
+      const { data, error } = await insert.caseNote({
+        ...payload,
+        case_id: caseId,
+        note: payload.note || payload.body,
+        body: payload.body || payload.note || "",
+      });
       if (error) throw error;
       return data;
     },

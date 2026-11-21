@@ -151,8 +151,12 @@ export const insert = {
     supabaseRaw.from("cases").insert(data).select().single(),
   hearing:   (data: TablesInsert<"hearings">) =>
     supabaseRaw.from("hearings").insert(data).select().single(),
-  caseNote:  (data: TablesInsert<"case_notes">) =>
-    supabaseRaw.from("case_notes").insert(data).select().single(),
+  caseNote:  (data: TablesInsert<"case_notes"> & { note?: string }) =>
+    supabaseRaw.from("case_notes").insert({
+      ...data,
+      note: data.note || data.body,
+      body: data.body || data.note,
+    } as any).select().single(),
   caseType:  (data: TablesInsert<"case_types">) =>
     supabaseRaw.from("case_types").insert(data).select().single(),
   court:     (data: TablesInsert<"courts">) =>
