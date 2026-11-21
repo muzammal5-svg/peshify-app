@@ -192,7 +192,7 @@ export function PublicFooter() {
             </div>
             <div>
               <h5 className="text-xs sm:text-sm font-semibold text-white">
-                Attorney-Client Privilege & Strict Data Segregation
+                Attorney-Client Privilege & Chamber Data Isolation
               </h5>
               <p className="text-xs text-slate-400 leading-relaxed mt-0.5 max-w-3xl">
                 DiaryLex never sells, monetizes, or shares your case records, pleadings, or client contacts. Chamber-level access controls keep each firm&apos;s workspace separate.

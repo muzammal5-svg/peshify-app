@@ -71,6 +71,7 @@ function MembersView() {
 
   const isOwner =
     (profile as unknown as { is_owner?: boolean } | null)?.is_owner === true ||
+    profile?.role === "admin" ||
     profile?.role === "super_admin";
 
   const loadData = useCallback(async () => {
@@ -115,11 +116,27 @@ function MembersView() {
     const password = generateTempPassword();
 
     try {
-      const { data, error } = await supabase.functions.invoke("create-member", {
-        body: { email: email.trim(), full_name: fullName.trim(), role, temp_password: password },
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+
+      const res = await fetch("/api/members/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          full_name: fullName.trim(),
+          role,
+          temp_password: password,
+        }),
       });
 
-      if (error) throw error;
+      const resData = await res.json();
+      if (!res.ok) {
+        throw new Error(resData.error || t("common.error"));
+      }
 
       setTempPassword(password);
       setEmail("");
@@ -139,8 +156,23 @@ function MembersView() {
     if (!window.confirm(`${t("members.removeConfirm")} (${memberName})`)) return;
 
     try {
-      const { error } = await saasRpc.removeMember(userId);
-      if (error) throw error;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+
+      const res = await fetch("/api/members/remove", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ user_id: userId }),
+      });
+
+      const resData = await res.json();
+      if (!res.ok) {
+        throw new Error(resData.error || t("common.error"));
+      }
+
       toast.success(t("members.memberRemoved"));
       void loadData();
     } catch (err: any) {
@@ -171,10 +203,10 @@ function MembersView() {
   if (!isOwner) {
     return (
       <div className="max-w-2xl mx-auto py-8">
-        <Card className="p-8 text-center bg-[#111111] space-y-3">
-          <Lock className="w-8 h-8 text-muted mx-auto" />
-          <h2 className="text-lg font-heading font-bold text-[#EDE8E0]">{t("members.title")}</h2>
-          <p className="text-sm text-muted">{t("members.ownerOnly")}</p>
+        <Card className="p-8 text-center space-y-3">
+          <Lock className="w-8 h-8 text-muted-foreground mx-auto" />
+          <h2 className="text-lg font-heading font-bold text-foreground">{t("members.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("members.ownerOnly")}</p>
         </Card>
       </div>
     );
@@ -186,12 +218,12 @@ function MembersView() {
       <Card className="p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-gold" />
+            <Users className="w-5 h-5 text-primary" />
             <div>
-              <h3 className="font-heading font-bold text-[#EDE8E0] text-base">
+              <h3 className="font-heading font-bold text-foreground text-base">
                 {t("members.title")} ({members.length})
               </h3>
-              <p className="text-xs text-muted">Active chamber advocates, associates, and staff</p>
+              <p className="text-xs text-muted-foreground">Active chamber advocates, associates, and staff</p>
             </div>
           </div>
           <Badge variant="gold" size="sm">
@@ -203,8 +235,8 @@ function MembersView() {
       {/* Add New Member Form */}
       <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-[#EDE8E0]" />
-          <h3 className="font-heading font-bold text-[#EDE8E0] text-base">{t("members.addMember")}</h3>
+          <UserPlus className="w-4 h-4 text-foreground" />
+          <h3 className="font-heading font-bold text-foreground text-base">{t("members.addMember")}</h3>
         </div>
 
         <form onSubmit={handleAddMember} className="space-y-4">
@@ -227,11 +259,11 @@ function MembersView() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-[#EDE8E0]">{t("members.role")}</label>
+            <label className="text-xs font-semibold text-foreground">{t("members.role")}</label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as "lawyer" | "clerk")}
-              className="w-full text-xs p-2.5 rounded-none border border-[rgba(237,232,224,0.14)] bg-[#111111] text-[#EDE8E0] focus:outline-none focus:border-[#EDE8E0]"
+              className="w-full text-xs p-2.5 rounded-lg border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="lawyer">{t("members.lawyer")}</option>
               <option value="clerk">{t("members.clerk")}</option>
@@ -261,16 +293,16 @@ function MembersView() {
                 variant="ghost"
                 size="xs"
                 onClick={handleCopyPassword}
-                className="text-xs text-[#EDE8E0]"
+                className="text-xs text-foreground"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-success me-1" /> : <Copy className="w-3.5 h-3.5 me-1" />}
                 {copied ? t("members.copied") : t("members.copyPassword")}
               </Button>
             </div>
-            <p className="font-mono text-sm font-bold text-[#EDE8E0] bg-[#111111] p-2.5 rounded-none border border-[rgba(237,232,224,0.14)] tracking-wider select-all">
+            <p className="font-mono text-sm font-bold text-foreground bg-secondary/60 p-2.5 rounded-lg border border-border tracking-wider select-all">
               {tempPassword}
             </p>
-            <p className="text-[11px] text-muted">
+            <p className="text-[11px] text-muted-foreground">
               Share this password securely with your colleague. They will be prompted to set a permanent password upon first login.
             </p>
             <div className="flex items-start gap-1.5 mt-1 p-2.5 rounded-lg bg-warning/10 border border-warning/30">
@@ -285,7 +317,7 @@ function MembersView() {
 
       {/* Firm Members List */}
       <Card className="p-6 space-y-4">
-        <h3 className="font-heading font-bold text-[#EDE8E0] text-base">{t("members.teamList")}</h3>
+        <h3 className="font-heading font-bold text-foreground text-base">{t("members.teamList")}</h3>
         {loading ? (
           <div className="space-y-2">
             {[1, 2].map((i) => (
@@ -293,7 +325,7 @@ function MembersView() {
             ))}
           </div>
         ) : members.length === 0 ? (
-          <p className="text-xs text-muted text-center py-4">{t("members.noMembers")}</p>
+          <p className="text-xs text-muted-foreground text-center py-4">{t("members.noMembers")}</p>
         ) : (
           <div className="divide-y divide-border">
             {members.map((m) => {
@@ -301,18 +333,18 @@ function MembersView() {
               return (
                 <div key={m.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-white/[0.06] text-[#EDE8E0] font-bold text-xs flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-secondary text-foreground font-bold text-xs flex items-center justify-center shrink-0">
                       {m.full_name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-medium text-sm text-[#EDE8E0] truncate">{m.full_name}</span>
+                        <span className="font-medium text-sm text-foreground truncate">{m.full_name}</span>
                         {m.is_owner && (
                           <Badge variant="gold" size="sm">Owner</Badge>
                         )}
                         <RoleBadge role={m.role} />
                       </div>
-                      <span className="text-xs text-muted block truncate">{m.email}</span>
+                      <span className="text-xs text-muted-foreground block truncate">{m.email}</span>
                     </div>
                   </div>
 
@@ -340,12 +372,12 @@ function MembersView() {
       {/* Authorized Devices */}
       <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Smartphone className="w-4 h-4 text-[#EDE8E0]" />
-          <h3 className="font-heading font-bold text-[#EDE8E0] text-base">{t("members.devices")}</h3>
+          <Smartphone className="w-4 h-4 text-foreground" />
+          <h3 className="font-heading font-bold text-foreground text-base">{t("members.devices")}</h3>
         </div>
 
         {devices.length === 0 ? (
-          <p className="text-xs text-muted text-center py-4">{t("members.noDevices")}</p>
+          <p className="text-xs text-muted-foreground text-center py-4">{t("members.noDevices")}</p>
         ) : (
           <div className="divide-y divide-border">
             {devices.map((d) => {
@@ -355,7 +387,7 @@ function MembersView() {
                 <div key={d.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs font-semibold ${isRevoked ? "text-muted line-through" : "text-[#EDE8E0]"}`}>
+                      <span className={`text-xs font-semibold ${isRevoked ? "text-muted-foreground line-through" : "text-foreground"}`}>
                         {label}
                       </span>
                       {isRevoked ? (
@@ -364,7 +396,7 @@ function MembersView() {
                         <Badge variant="success" size="sm">Active</Badge>
                       )}
                     </div>
-                    <span className="text-[10px] text-muted block mt-0.5">
+                    <span className="text-[10px] text-muted-foreground block mt-0.5">
                       Last Active: {new Date(d.last_active_at).toLocaleString()}
                     </span>
                   </div>
