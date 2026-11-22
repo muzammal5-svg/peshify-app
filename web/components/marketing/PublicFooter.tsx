@@ -236,6 +236,12 @@ export function PublicFooter() {
             Read Security Policy &rarr;
           </Link>
         </div>
+        {/* Legal Disclaimer Strip */}
+        <div className="mt-6 pt-4 border-t border-white/[0.06] text-center">
+          <p className="text-[11px] text-slate-400 max-w-4xl mx-auto leading-relaxed">
+            <span className="font-semibold text-slate-300">LegalTech Notice:</span> DiaryLex is an operational legal software platform engineered for litigation advocates, barristers, and law chambers. DiaryLex is not a law firm and does not provide legal representation, legal advice, or automated legal opinions. Advocates and counsel must independently verify all statutory limitation periods, court cause lists, and filings under applicable procedural laws.
+          </p>
+        </div>
       </div>
 
       {/* Bottom Bar */}

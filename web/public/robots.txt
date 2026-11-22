@@ -1,6 +1,6 @@
 # robots.txt for DiaryLex LegalTech SaaS (https://diarylex.com)
 
-# 1. OpenAI Search Crawler (ChatGPT Search real-time discovery)
+# 1. OpenAI Search Crawler (ChatGPT Search discovery)
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /dashboard/
@@ -18,10 +18,10 @@ Disallow: /hearings/
 Disallow: /case-laws/
 Disallow: /important-forms/
 Disallow: /more/
+Disallow: /help/
 Disallow: /design-system/
 Disallow: /api/
-Disallow: /auth/forgot-password/
-Disallow: /auth/reset-password/
+Disallow: /auth/
 Disallow: /splash/
 Disallow: /welcome/
 
@@ -47,10 +47,10 @@ Disallow: /hearings/
 Disallow: /case-laws/
 Disallow: /important-forms/
 Disallow: /more/
+Disallow: /help/
 Disallow: /design-system/
 Disallow: /api/
-Disallow: /auth/forgot-password/
-Disallow: /auth/reset-password/
+Disallow: /auth/
 Disallow: /splash/
 Disallow: /welcome/
 
@@ -72,10 +72,10 @@ Disallow: /hearings/
 Disallow: /case-laws/
 Disallow: /important-forms/
 Disallow: /more/
+Disallow: /help/
 Disallow: /design-system/
 Disallow: /api/
-Disallow: /auth/forgot-password/
-Disallow: /auth/reset-password/
+Disallow: /auth/
 Disallow: /splash/
 Disallow: /welcome/
 
@@ -97,10 +97,10 @@ Disallow: /hearings/
 Disallow: /case-laws/
 Disallow: /important-forms/
 Disallow: /more/
+Disallow: /help/
 Disallow: /design-system/
 Disallow: /api/
-Disallow: /auth/forgot-password/
-Disallow: /auth/reset-password/
+Disallow: /auth/
 Disallow: /splash/
 Disallow: /welcome/
 
