@@ -33,6 +33,13 @@ async function convert() {
       quality: 85,
     },
     {
+      in: path.join(publicDir, 'logo', 'diarylex-symbol.png'),
+      out: path.join(publicDir, 'logo', 'diarylex-symbol.webp'),
+      width: 512,
+      height: 512,
+      quality: 90,
+    },
+    {
       in: path.join(publicDir, 'logo', 'diarylex-logo.png'),
       out: path.join(publicDir, 'logo', 'diarylex-logo.webp'),
       width: 600,

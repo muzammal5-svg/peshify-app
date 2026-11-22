@@ -27,10 +27,10 @@ export function Logo({ size = "md", variant = "full", className, inverted = fals
     return (
       <div data-variant={variant} className={cn("inline-flex items-center select-none flex-shrink-0", className)}>
         <Image
-          src={isLightText ? "/logo/diarylex-logo-white-text.webp" : "/logo/diarylex-logo-transparent.webp"}
+          src="/logo/diarylex-symbol.webp"
           alt={t("brand.name") || "DiaryLex"}
-          width={s.dim * 3}
-          height={Math.round(s.dim * 1.8)}
+          width={s.dim}
+          height={s.dim}
           className="object-contain"
           priority={size === "lg"}
         />
@@ -46,7 +46,7 @@ export function Logo({ size = "md", variant = "full", className, inverted = fals
           alt={t("brand.name") || "DiaryLex"}
           width={s.dim}
           height={s.dim}
-          className={cn("object-cover shadow-sm flex-shrink-0 rounded-xl overflow-hidden", s.mark)}
+          className={cn("object-contain shadow-sm flex-shrink-0 rounded-xl overflow-hidden", s.mark)}
           priority={size === "lg"}
         />
       </div>
@@ -60,7 +60,7 @@ export function Logo({ size = "md", variant = "full", className, inverted = fals
         alt={t("brand.name") || "DiaryLex"}
         width={s.dim}
         height={s.dim}
-        className={cn("object-cover shadow-sm flex-shrink-0 rounded-xl overflow-hidden", s.mark)}
+        className={cn("object-contain shadow-sm flex-shrink-0 rounded-xl overflow-hidden", s.mark)}
         priority={size === "lg"}
       />
       <div className="flex flex-col leading-none text-start" dir="ltr">
