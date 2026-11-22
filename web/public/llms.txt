@@ -1,0 +1,63 @@
+# DiaryLex
+
+> DiaryLex is an intelligent LegalTech SaaS platform providing digital court hearing diaries, automated daily cause lists, statutory limitation countdown tracking, chamber ledgers, and 1-click WhatsApp client alerts for litigation advocates, lawyers, barristers, and law firms.
+
+DiaryLex is a legal technology software product, not a law firm or provider of legal advice. It is engineered for solo counsel, multi-advocate legal chambers, and law practices navigating active litigation across trial courts, district courts, high courts, and appellate hierarchies.
+
+## Core Capabilities
+
+- **Digital Court Hearing Diary**: Log case fixtures, courtroom numbers, presiding judges, interim orders, and next hearing dates. Replaces manual paper registers (roznamcha).
+- **Automated Morning Cause Lists**: Generates daily courtroom schedules automatically, categorized by court bench and hearing stage, accessible on mobile and desktop.
+- **Legal Limitation Tracker**: Calculates statutory limitation countdowns, civil revision deadlines, and appellate due dates with automatic alert thresholds.
+- **WhatsApp Client Hearing Alerts**: Formats professional, 1-click court hearing notices and date summaries sent directly to clients via WhatsApp without manual typing.
+- **Law Chamber Financial Ledger**: Audit-proof tracking of client retainers, court fee stamp disbursements, miscellaneous expenses, and associate vouchers.
+- **Litigation Case Tracking**: Complete case lifecycle management across preliminary hearings, interim relief, framing of issues, evidence, arguments, and final judgment.
+- **Chamber & Associate Coordination**: Multi-associate delegation, conflict-free daily cause lists, centralized case files, and role-based access control.
+
+## Target Audience
+
+- Advocates & Litigation Counsel
+- Barristers & Solicitors
+- Independent Legal Practitioners
+- Law Firms & Legal Partnerships
+- Legal Chambers & Senior Advocates
+- Associates, Legal Assistants & Court Clerks
+
+## Architecture & Data Protection
+
+- **Chamber-Level Isolation**: Each law firm and chamber operates within a segregated data boundary. Case dockets, client contacts, and notes are never visible across different chambers.
+- **Role-Based Access Control (RBAC)**: Granular permissions for Firm Owners, Administrators, Advocates/Associates, and Clerks.
+- **Data Ownership**: Law practices retain 100% ownership and legal privilege over all files, pleadings, and proceedings.
+- **Encryption**: Industry-standard 256-bit encryption in transit (TLS 1.3) and at rest.
+
+## Canonical Resources & Documentation
+
+- [Homepage](https://diarylex.com/)
+- [All Features Overview](https://diarylex.com/features/)
+- [Legal Case Management Software](https://diarylex.com/legal-case-management-software/)
+- [Advocate Diary Software](https://diarylex.com/advocate-diary-software/)
+- [Court Hearing Diary & Cause Lists](https://diarylex.com/court-hearing-diary/)
+- [Legal Limitation Tracker](https://diarylex.com/limitation-tracker/)
+- [Law Firm Management Software](https://diarylex.com/law-firm-management-software/)
+- [Chamber Management Software](https://diarylex.com/chamber-management-software/)
+- [Legal Case Tracking Software](https://diarylex.com/case-tracking-software/)
+- [WhatsApp Client Alerts](https://diarylex.com/whatsapp-client-alerts/)
+- [Chamber Financial Ledger](https://diarylex.com/chamber-ledger/)
+- [Pricing & Early Access](https://diarylex.com/pricing/)
+- [Frequently Asked Questions (FAQ)](https://diarylex.com/faq/)
+- [About DiaryLex](https://diarylex.com/about/)
+- [Contact Support & Onboarding](https://diarylex.com/contact/)
+- [Privacy Policy & Confidentiality](https://diarylex.com/privacy/)
+- [Terms of Service](https://diarylex.com/terms/)
+
+## Practice Guides & Editorial
+
+- [Legal Practice Blog](https://diarylex.com/blog/)
+- [How Lawyers Can Digitize Their Court Diary](https://diarylex.com/blog/digitize-court-diary/)
+- [How to Track Limitation Periods & Deadlines](https://diarylex.com/blog/track-limitation-periods-deadlines/)
+- [Best Practices for Managing Law Chamber Accounts](https://diarylex.com/blog/managing-law-chamber-accounts-ledger/)
+- [Why Lawyers Should Use WhatsApp for Case Updates](https://diarylex.com/blog/why-lawyers-should-use-whatsapp-client-updates/)
+- [Case Management Software Checklist](https://diarylex.com/blog/case-management-software-checklist-pakistan/)
+- [Paper Court Diary vs Digital Court Diary](https://diarylex.com/blog/paper-court-diary-vs-digital-court-diary/)
+- [How Law Firms & Chambers Organize Cases](https://diarylex.com/blog/how-law-firms-organize-cases-chambers/)
+- [How Advocates Keep Clients Informed Without Constant Calls](https://diarylex.com/blog/how-to-keep-clients-updated-court-hearings/)

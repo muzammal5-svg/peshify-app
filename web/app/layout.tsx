@@ -119,11 +119,6 @@ const jsonLd = {
       "publisher": {
         "@id": "https://diarylex.com/#organization",
       },
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://diarylex.com/cases/?q={search_term_string}",
-        "query-input": "required name=search_term_string",
-      },
     },
     {
       "@type": "Organization",
@@ -152,9 +147,8 @@ const jsonLd = {
       "@id": "https://diarylex.com/#application",
       "name": "DiaryLex",
       "url": "https://diarylex.com/",
-      "applicationCategory": "BusinessApplication, LegalApplication",
-      "applicationSubCategory": "Legal Practice Management",
-      "operatingSystem": "Web, iOS, Android",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
       "description":
         "Intelligent case management platform for litigation counsel, advocates, and law practices worldwide: automated daily cause lists, hearing diary, limitation tracking, and chamber ledger.",
       "offers": {
@@ -174,18 +168,6 @@ const jsonLd = {
         "Role-Based Multi-Associate Access",
       ],
     },
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://diarylex.com/#breadcrumb",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://diarylex.com/",
-        },
-      ],
-    },
   ],
 };
 
@@ -194,6 +176,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // lang + dir are set dynamically by LangProvider on the client via useEffect
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

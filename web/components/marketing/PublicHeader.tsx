@@ -14,6 +14,11 @@ import {
   MessageSquare,
   Receipt,
   Sparkles,
+  Briefcase,
+  BookOpen,
+  Building2,
+  Scale,
+  Layers,
 } from "lucide-react";
 import { useAuth } from "@/providers/AuthProvider";
 import { cn } from "@/lib/utils";
@@ -27,6 +32,13 @@ interface PublicHeaderProps {
 
 const FEATURE_DROPDOWN_ITEMS = [
   {
+    href: "/legal-case-management-software/",
+    title: "Case Management",
+    desc: "Complete digital case dockets, pleadings & history",
+    icon: Briefcase,
+    badge: "Core Platform",
+  },
+  {
     href: "/court-hearing-diary/",
     title: "Court Hearing Diary",
     desc: "Daily cause lists, courtroom schedules & next dates",
@@ -34,10 +46,34 @@ const FEATURE_DROPDOWN_ITEMS = [
     badge: "Most Used",
   },
   {
+    href: "/advocate-diary-software/",
+    title: "Advocate Diary App",
+    desc: "Mobile court bag diary replacing paper registers",
+    icon: BookOpen,
+  },
+  {
     href: "/limitation-tracker/",
     title: "Limitation Tracker",
     desc: "Statutory appeal countdown timers & revision alerts",
     icon: Clock,
+  },
+  {
+    href: "/law-firm-management-software/",
+    title: "Law Firm Management",
+    desc: "Multi-associate delegation & firm cause boards",
+    icon: Building2,
+  },
+  {
+    href: "/chamber-management-software/",
+    title: "Chamber Management",
+    desc: "Senior counsel dockets, clerk workflows & fees",
+    icon: Scale,
+  },
+  {
+    href: "/case-tracking-software/",
+    title: "Case Stage Tracking",
+    desc: "Procedural milestones, order sheets & archives",
+    icon: Layers,
   },
   {
     href: "/whatsapp-client-alerts/",
@@ -99,6 +135,11 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
     pathname?.startsWith("/limitation-tracker") ||
     pathname?.startsWith("/whatsapp-client-alerts") ||
     pathname?.startsWith("/chamber-ledger") ||
+    pathname?.startsWith("/legal-case-management-software") ||
+    pathname?.startsWith("/advocate-diary-software") ||
+    pathname?.startsWith("/law-firm-management-software") ||
+    pathname?.startsWith("/chamber-management-software") ||
+    pathname?.startsWith("/case-tracking-software") ||
     pathname === "/features" ||
     pathname === "/features/";
 
@@ -168,7 +209,7 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
 
               {/* Dropdown Card (Centered beneath Features trigger) */}
               {featuresOpen && (
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-[400px] pt-2 z-50 animate-fade-in-down">
+                <div className="absolute top-full left-1/2 -translate-x-1/2 w-[540px] pt-2 z-50 animate-fade-in-down">
                   <div className="rounded-2xl border border-white/10 bg-[#0A0E18]/95 backdrop-blur-xl p-3 shadow-2xl space-y-1">
                     <div className="px-3 py-1.5 border-b border-white/[0.06] flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
@@ -177,7 +218,7 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
                       <span className="text-[10px] text-zinc-400 font-medium">Core Capabilities</span>
                     </div>
 
-                    <div className="pt-1 space-y-0.5">
+                    <div className="pt-1 grid grid-cols-2 gap-1">
                       {FEATURE_DROPDOWN_ITEMS.map((item) => {
                         const Icon = item.icon;
                         const active = pathname === item.href;

@@ -1,0 +1,91 @@
+# DiaryLex — Comprehensive Knowledge Base for AI Search & LLMs
+
+DiaryLex is an intelligent LegalTech Software-as-a-Service (SaaS) platform built specifically for litigation lawyers, advocates, barristers, and legal chambers across global court hierarchies.
+
+Official Domain: https://diarylex.com/
+Product Category: LegalTech / BusinessApplication
+Platform Type: Cloud Web Application & Progressive Web App (PWA)
+
+Important Distinction: DiaryLex is an operational software provider. It is NOT a law firm and does NOT provide legal advice, representation, or legal opinions.
+
+---
+
+## 1. Frequently Asked Questions by Legal Practitioners
+
+### What is DiaryLex?
+DiaryLex is an intelligent case management and digital court hearing diary platform. It automates daily courtroom cause lists, tracks statutory limitation periods, records chamber accounting ledgers, and enables 1-click WhatsApp progress updates to clients.
+
+### Who is DiaryLex designed for?
+- Advocates and litigation practitioners appearing before Supreme Courts, High Courts, District Courts, and Tribunals.
+- Law firms and legal partnerships requiring multi-associate workflow management.
+- Barristers and senior legal chambers delegating daily cause lists to junior counsel and clerks.
+- Legal assistants, court clerks (munshis), and office managers overseeing daily case filings.
+
+### What core problems does DiaryLex solve?
+1. **Missed Court Hearing Dates & Cause List Clashes**: Manual paper registers frequently result in overlooked fixtures when cases are adjourned to unexpected dates. DiaryLex generates an automated, searchable daily cause list across all courtrooms.
+2. **Fatal Limitation Defaults**: Missing a statutory limitation deadline for an appeal or civil revision leads to dismissal under procedural law. DiaryLex provides proactive countdown reminders.
+3. **Repetitive Client Calls**: Litigation clients frequently call counsel for basic hearing dates and status updates. DiaryLex allows 1-click WhatsApp hearing summaries sent directly from the case record.
+4. **Disorganized Chamber Financials**: Mixing client expense deposits with chamber retainers causes accounting confusion. DiaryLex provides audit-proof client ledgers and court fee stamp tracking.
+5. **Associate Information Silos**: Physical case diaries can only be in one place at a time. DiaryLex provides simultaneous, real-time access on desktop, tablet, and mobile with granular role permissions.
+
+---
+
+## 2. Product Modules & Workflow Breakdown
+
+### A. Court Hearing Diary & Cause List Engine
+- **Hearing Docketing**: Record court name, bench, courtroom number, judge name, case stage, interim injunction details, and next date.
+- **Automated Morning Cause List**: Every morning, advocates view their consolidated hearing docket filtered by court hierarchy, priority, or assigned associate.
+- **Historical Proceedings Record**: Every past hearing order, attendance log, and interim direction is preserved in chronological order for quick reference during oral arguments.
+
+### B. Legal Limitation Tracker
+- **Statutory Deadlines**: Calculate appeal, review, and revision countdowns based on relevant limitation laws (e.g., 30-day, 60-day, or 90-day statutory windows).
+- **Proactive Threshold Alerts**: Visual warning indicators at 30 days, 15 days, 7 days, and 48 hours before limitation expires.
+- **Section 12 Certified Copy Exclusions**: Supports legal rules regarding the exclusion of time requisite for obtaining certified copies.
+
+### C. WhatsApp Client Alerts
+- **1-Click Hearing Updates**: Generates standardized, professional court hearing notices containing case title, next court date, bench, and courtroom action.
+- **Professional Boundaries**: Eliminates after-hours unscheduled phone inquiries while keeping clients well-informed.
+- **Direct Messaging**: Opens verified WhatsApp web or mobile deep-links without storing client contacts in personal phonebooks.
+
+### D. Law Chamber Financial Ledger
+- **Client Retainer Accounts**: Separate ledgers for each client and active case.
+- **Court Fee Disbursements**: Record court stamp expenses, process server fees, certified copy charges, and miscellaneous travel disbursements.
+- **Chamber Summary Reports**: Export audit-ready PDF statements for client billing and firm accounting.
+
+### E. Multi-Associate Law Firm Administration
+- **Role-Based Access Control**:
+  - *Firm Owner*: Full governance over chamber settings, billing, members, and data export.
+  - *Admin*: Can add/remove members, manage case types, and view all firm cases.
+  - *Lawyer / Advocate*: Manages assigned cases, clients, hearings, and cause lists.
+  - *Clerk / Assistant*: Enters next hearing dates, files documents, and prepares daily cause lists.
+- **Chamber Data Segregation**: Strict row-level database security ensures that no firm or chamber can ever view or query another firm's case or client records.
+
+---
+
+## 3. Technology & Architecture
+- **Framework**: Next.js 14 App Router, TypeScript, Tailwind CSS.
+- **Database & Auth**: PostgreSQL with Row-Level Security (RLS) and Supabase authentication.
+- **Encryption**: TLS 1.3 encryption in transit and AES-256 encryption at rest.
+- **Offline & PWA Capabilities**: Built with Service Worker caching and mobile synchronization.
+
+---
+
+## 4. Canonical Site Navigation Index
+- [Home](https://diarylex.com/)
+- [Features](https://diarylex.com/features/)
+- [Legal Case Management Software](https://diarylex.com/legal-case-management-software/)
+- [Advocate Diary Software](https://diarylex.com/advocate-diary-software/)
+- [Court Hearing Diary](https://diarylex.com/court-hearing-diary/)
+- [Limitation Tracker](https://diarylex.com/limitation-tracker/)
+- [Law Firm Management Software](https://diarylex.com/law-firm-management-software/)
+- [Chamber Management Software](https://diarylex.com/chamber-management-software/)
+- [Legal Case Tracking Software](https://diarylex.com/case-tracking-software/)
+- [WhatsApp Client Alerts](https://diarylex.com/whatsapp-client-alerts/)
+- [Chamber Ledger](https://diarylex.com/chamber-ledger/)
+- [Pricing](https://diarylex.com/pricing/)
+- [FAQ](https://diarylex.com/faq/)
+- [About](https://diarylex.com/about/)
+- [Contact](https://diarylex.com/contact/)
+- [Privacy Policy](https://diarylex.com/privacy/)
+- [Terms](https://diarylex.com/terms/)
+- [Blog](https://diarylex.com/blog/)

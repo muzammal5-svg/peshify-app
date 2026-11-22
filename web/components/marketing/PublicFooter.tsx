@@ -59,16 +59,46 @@ export function PublicFooter() {
             </div>
           </div>
 
-          {/* Col 2: Platform Capabilities (2 cols on lg) */}
+          {/* Col 2: Platform Capabilities (3 cols on lg) */}
           <div className="lg:col-span-3 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300">
-              Chamber Operations
+              Practice Solutions
             </h4>
-            <ul className="space-y-2.5 text-xs text-slate-300">
+            <ul className="space-y-2 text-xs text-slate-300">
+              <li>
+                <Link href="/legal-case-management-software/" className="hover:text-white transition-colors flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span>Legal Case Management</span>
+                </Link>
+              </li>
               <li>
                 <Link href="/court-hearing-diary/" className="hover:text-white transition-colors flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                   <span>Court Hearing Diary</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/advocate-diary-software/" className="hover:text-white transition-colors flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span>Advocate Diary App</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/law-firm-management-software/" className="hover:text-white transition-colors flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span>Law Firm Management</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/chamber-management-software/" className="hover:text-white transition-colors flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span>Chamber Management</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/case-tracking-software/" className="hover:text-white transition-colors flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span>Case Stage Tracking</span>
                 </Link>
               </li>
               <li>
@@ -86,7 +116,7 @@ export function PublicFooter() {
               <li>
                 <Link href="/chamber-ledger/" className="hover:text-white transition-colors flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span>Chamber Ledger & Billing</span>
+                  <span>Chamber Financial Ledger</span>
                 </Link>
               </li>
               <li>

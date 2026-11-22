@@ -1,3 +1,13 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Welcome | DiaryLex", description: "Welcome — DiaryLex Intelligent Case Management & Court Hearing Diary" };
-export default function L({ children }: { children: React.ReactNode }) { return children; }
+
+export const metadata: Metadata = {
+  title: "Welcome to DiaryLex",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
+export default function WelcomeLayout({ children }: { children: React.ReactNode }) {
+  return children;
+}
