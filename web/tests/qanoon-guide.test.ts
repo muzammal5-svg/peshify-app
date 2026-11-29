@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createCorsHeaders } from "../../supabase/functions/qanoon-guide/cors";
 import {
   buildDefenceSubqueries,
@@ -9,6 +9,7 @@ import {
   generateAnswer,
   isDefenceResearch,
   isUnsafeRequest,
+  queryIndex,
   resolveLanguage,
   retrieveChunks,
   type QanoonConfig,
@@ -100,21 +101,6 @@ describe("Qanoon Guide research core", () => {
           },
         }],
       });
-
-      it("uses the requested Pinecone inference model and query truncation settings", async () => {
-        let requestBody: Record<string, unknown> | undefined;
-        const fetcher: typeof fetch = async (input, init) => {
-          expect(String(input)).toBe("https://api.pinecone.io/embed");
-          requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
-          return Response.json({ data: [{ values: Array.from({ length: 1024 }, () => 0) }] });
-        };
-        await embedQuery("section 302 PPC", config, fetcher);
-        expect(requestBody).toMatchObject({
-          model: "multilingual-e5-large",
-          parameters: { input_type: "query", truncate: "END" },
-          inputs: [{ text: "section 302 PPC" }],
-        });
-      });
     };
     const chunks = await retrieveChunks(
       [[0.1], [0.2]],
@@ -124,6 +110,118 @@ describe("Qanoon Guide research core", () => {
     );
     expect(chunks).toHaveLength(1);
     expect(chunks[0]).toMatchObject({ id: "section-302", score: 0.91, exactMatch: true });
+  });
+
+  it("uses the requested Pinecone inference model and query truncation settings", async () => {
+    let requestBody: Record<string, unknown> | undefined;
+    const fetcher: typeof fetch = async (input, init) => {
+      expect(String(input)).toBe("https://api.pinecone.io/embed");
+      requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return Response.json({ data: [{ values: Array.from({ length: 1024 }, () => 0) }] });
+    };
+    await embedQuery("section 302 PPC", config, fetcher);
+    expect(requestBody).toMatchObject({
+      model: "multilingual-e5-large",
+      parameters: { input_type: "query", truncate: "END" },
+      inputs: [{ text: "section 302 PPC" }],
+    });
+  });
+
+  it("logs the Pinecone embedding error with echoed question text redacted", async () => {
+    const sensitiveText = "Private tenancy question";
+    const fetcher: typeof fetch = async () => Response.json({
+      error: { message: `Invalid API key while processing ${sensitiveText}` },
+    }, { status: 401 });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await expect(embedQuery(sensitiveText, config, fetcher)).rejects.toThrow("HTTP 401");
+      expect(log.mock.calls[0]?.[0]).toBe(JSON.stringify({
+        stage: "pinecone_embed",
+        status: 401,
+        message: "Invalid API key while processing [request content redacted]",
+      }));
+      expect(String(log.mock.calls[0]?.[0])).not.toContain(sensitiveText);
+      expect(String(log.mock.calls[0]?.[0])).not.toContain(config.pineconeApiKey);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("omits provider errors that echo only part of a question", async () => {
+    const sensitiveText = "PPC theft case";
+    const fetcher: typeof fetch = async () => Response.json({
+      error: { message: "Bad request while processing PPC" },
+    }, { status: 400 });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await expect(embedQuery(sensitiveText, config, fetcher)).rejects.toThrow("HTTP 400");
+      const diagnostic = JSON.parse(String(log.mock.calls[0]?.[0])) as { message: string };
+      expect(diagnostic.message).toBe(
+        "Provider error message omitted because it may contain request content",
+      );
+      expect(String(log.mock.calls[0]?.[0])).not.toContain("PPC");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("logs the Pinecone query provider message", async () => {
+    const sensitiveText = "Private query";
+    const fetcher: typeof fetch = async () => Response.json({
+      error: { message: `Service unavailable for ${sensitiveText}` },
+    }, { status: 503 });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await expect(queryIndex([0.1], config, null, fetcher)).rejects.toThrow("HTTP 503");
+      expect(log.mock.calls[0]?.[0]).toBe(JSON.stringify({
+        stage: "pinecone_query",
+        status: 503,
+        message: `Service unavailable for ${sensitiveText}`,
+      }));
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("logs the LLM provider message with echoed prompt text redacted", async () => {
+    const sensitiveText = "Private legal question";
+    const fetcher: typeof fetch = async () => Response.json({
+      error: { message: `Rate limit for prompt ${sensitiveText}` },
+    }, { status: 429 });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await expect(generateAnswer(
+        sensitiveText,
+        { responseLanguage: "en", length: "short", history: [] },
+        config,
+        () => undefined,
+        fetcher,
+      )).rejects.toThrow("HTTP 429");
+      expect(log.mock.calls[0]?.[0]).toBe(JSON.stringify({
+        stage: "llm_generate",
+        status: 429,
+        message: "Rate limit for prompt [request content redacted]",
+      }));
+      expect(String(log.mock.calls[0]?.[0])).not.toContain(sensitiveText);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("truncates provider error messages to 200 characters", async () => {
+    const providerMessage = `Provider error ${"x".repeat(220)}`;
+    const fetcher: typeof fetch = async () => Response.json({
+      error: { message: providerMessage },
+    }, { status: 400 });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await expect(queryIndex([0.1], config, null, fetcher)).rejects.toThrow("HTTP 400");
+      const diagnostic = JSON.parse(String(log.mock.calls[0]?.[0])) as { message: string };
+      expect(diagnostic.message).toBe(providerMessage.slice(0, 200));
+      expect(diagnostic.message).toHaveLength(200);
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("returns not-found with no sources when every Pinecone score is below MIN_SCORE", async () => {

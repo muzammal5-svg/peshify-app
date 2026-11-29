@@ -321,15 +321,126 @@ function validateHttpsUrl(value: string, name: string): string {
   return parsed.toString();
 }
 
-function safeResponseError(service: string, status: number): Error {
-  return new Error(`${service} request failed with HTTP ${status}.`);
+type DiagnosticStage = "pinecone_embed" | "pinecone_query" | "llm_generate";
+
+function providerErrorText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "";
+  const record = value as Record<string, unknown>;
+  const error = record.error;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object" && !Array.isArray(error)) {
+    const errorRecord = error as Record<string, unknown>;
+    for (const field of ["message", "code", "type"]) {
+      if (typeof errorRecord[field] === "string") return errorRecord[field] as string;
+    }
+  }
+  for (const field of ["message", "detail", "code", "type"]) {
+    if (typeof record[field] === "string") return record[field] as string;
+  }
+  return "";
 }
 
-async function responseJson(response: Response, service: string): Promise<Record<string, unknown>> {
-  if (!response.ok) throw safeResponseError(service, response.status);
+function hasSensitiveExcerpt(message: string, value: string): boolean {
+  const messageWords: string[] = message.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const valueWords: string[] = value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const sensitiveWords = new Set(valueWords);
+  return messageWords.some(word => sensitiveWords.has(word));
+}
+
+function safeProviderErrorMessage(
+  detail: string,
+  sensitiveContent: string[],
+  secrets: string[],
+): string {
+  let message = detail.replace(/\s+/g, " ").trim();
+  for (const secret of secrets) {
+    if (secret) message = message.replaceAll(secret, "[credential redacted]");
+  }
+  for (const content of sensitiveContent) {
+    const trimmed = content.trim();
+    if (!trimmed) continue;
+    const lowerMessage = message.toLowerCase();
+    const lowerContent = trimmed.toLowerCase();
+    if (lowerMessage.includes(lowerContent)) {
+      message = message.replace(new RegExp(
+        trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "gi",
+      ), "[request content redacted]");
+    } else if (hasSensitiveExcerpt(message, trimmed)) {
+      return "Provider error message omitted because it may contain request content";
+    }
+  }
+  if (/(?:request|payload|vector|messages|inputs|prompt)\s*[:=]\s*[\[{]/i.test(message)) {
+    return "Provider error message omitted because it may contain request data";
+  }
+  return message
+    .replace(/\b(?:authorization|api[-_ ]?key)\b\s*[:=]\s*(?:bearer\s+)?[^\s,;]+/gi, "[credential redacted]")
+    .replace(/\bbearer\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [credential redacted]")
+    .replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|pcsk[_-][A-Za-z0-9_-]{8,}|pclx[_-][A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,})\b/gi, "[credential redacted]")
+    .replace(/https?:\/\/[^\s"'<>]+/gi, "[URL redacted]")
+    .slice(0, 200) || "Provider supplied no error message";
+}
+
+function logStageFailure(
+  stage: DiagnosticStage,
+  status: number,
+  detail: string,
+  sensitiveContent: string[] = [],
+  secrets: string[] = [],
+): void {
+  const message = safeProviderErrorMessage(detail, sensitiveContent, secrets).slice(0, 200);
+  console.error(JSON.stringify({ stage, status, message }));
+}
+
+async function providerErrorResponse(
+  response: Response,
+  stage: DiagnosticStage,
+  sensitiveContent: string[] = [],
+  secrets: string[] = [],
+): Promise<never> {
+  let detail = "";
+  try {
+    const body = await response.clone().text();
+    try {
+      detail = providerErrorText(JSON.parse(body));
+    } catch {
+      detail = body;
+    }
+  } catch {
+    detail = "";
+  }
+  logStageFailure(stage, response.status, detail, sensitiveContent, secrets);
+  throw new Error(`Provider request failed with HTTP ${response.status}.`);
+}
+
+async function fetchForStage(
+  fetcher: Fetcher,
+  input: RequestInfo | URL,
+  init: RequestInit,
+  stage: DiagnosticStage,
+): Promise<Response> {
+  try {
+    return await fetcher(input, init);
+  } catch {
+    logStageFailure(stage, 0, "Network request failed");
+    throw new Error("Provider network request failed.");
+  }
+}
+
+async function responseJson(
+  response: Response,
+  stage: DiagnosticStage,
+  sensitiveContent: string[] = [],
+  secrets: string[] = [],
+): Promise<Record<string, unknown>> {
+  if (!response.ok) {
+    return await providerErrorResponse(response, stage, sensitiveContent, secrets);
+  }
   const payload: unknown = await response.json().catch(() => null);
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    throw new Error(`${service} returned an invalid response.`);
+    logStageFailure(stage, response.status, "Invalid provider response");
+    throw new Error("Provider returned an invalid response.");
   }
   return payload as Record<string, unknown>;
 }
@@ -339,7 +450,7 @@ export async function embedQuery(
   config: QanoonConfig,
   fetcher: Fetcher = fetch,
 ): Promise<number[]> {
-  const response = await fetcher("https://api.pinecone.io/embed", {
+  const response = await fetchForStage(fetcher, "https://api.pinecone.io/embed", {
     method: "POST",
     redirect: "error",
     headers: {
@@ -352,14 +463,20 @@ export async function embedQuery(
       parameters: { input_type: "query", truncate: "END" },
       inputs: [{ text: query }],
     }),
-  });
-  const payload = await responseJson(response, "Pinecone embedding");
+  }, "pinecone_embed");
+  const payload = await responseJson(
+    response,
+    "pinecone_embed",
+    [query],
+    [config.pineconeApiKey],
+  );
   const data = payload.data;
   const values = Array.isArray(data) && data[0] && typeof data[0] === "object"
     ? (data[0] as Record<string, unknown>).values
     : null;
   if (!Array.isArray(values) || values.length !== 1024 ||
       !values.every(value => typeof value === "number" && Number.isFinite(value))) {
+    logStageFailure("pinecone_embed", response.status, "Unexpected embedding response");
     throw new Error("Pinecone returned an embedding with an unexpected dimension.");
   }
   return values as number[];
@@ -371,8 +488,14 @@ export async function queryIndex(
   metadataFilter: Record<string, unknown> | null,
   fetcher: Fetcher = fetch,
 ): Promise<unknown[]> {
-  const host = pineconeHost(config.pineconeIndexHost);
-  const response = await fetcher(`${host}/query`, {
+  let host: string;
+  try {
+    host = pineconeHost(config.pineconeIndexHost);
+  } catch {
+    logStageFailure("pinecone_query", 0, "Invalid index host configuration");
+    throw new Error("Pinecone index host configuration is invalid.");
+  }
+  const response = await fetchForStage(fetcher, `${host}/query`, {
     method: "POST",
     redirect: "error",
     headers: {
@@ -386,8 +509,13 @@ export async function queryIndex(
       includeMetadata: true,
       ...(metadataFilter ? { filter: metadataFilter } : {}),
     }),
-  });
-  const payload = await responseJson(response, "Pinecone query");
+  }, "pinecone_query");
+  const payload = await responseJson(
+    response,
+    "pinecone_query",
+    metadataFilter ? [JSON.stringify(metadataFilter)] : [],
+    [config.pineconeApiKey],
+  );
   const matches = payload.matches;
   return Array.isArray(matches) ? matches : [];
 }
@@ -559,13 +687,25 @@ function selectCitedChunks(answer: string, chunks: RetrievedChunk[]): RetrievedC
   return chunks.filter((_chunk, index) => citations.has(index + 1));
 }
 
+function llmEndpoint(config: QanoonConfig): string {
+  try {
+    return validateHttpsUrl(config.llmBaseUrl, "LLM_BASE_URL");
+  } catch {
+    logStageFailure("llm_generate", 0, "Invalid endpoint configuration");
+    throw new Error("LLM endpoint configuration is invalid.");
+  }
+}
+
 async function callLlm(
   messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
   config: QanoonConfig,
   maxTokens: number,
   fetcher: Fetcher,
 ): Promise<string> {
-  const response = await fetcher(validateHttpsUrl(config.llmBaseUrl, "LLM_BASE_URL"), {
+  const sensitiveContent = messages
+    .filter(message => message.role !== "system")
+    .map(message => message.content);
+  const response = await fetchForStage(fetcher, llmEndpoint(config), {
     method: "POST",
     redirect: "error",
     headers: {
@@ -578,8 +718,13 @@ async function callLlm(
       temperature: 0.1,
       max_tokens: maxTokens,
     }),
-  });
-  const payload = await responseJson(response, `${config.llmProvider} LLM`);
+  }, "llm_generate");
+  const payload = await responseJson(
+    response,
+    "llm_generate",
+    sensitiveContent,
+    [config.llmApiKey],
+  );
   const choices = payload.choices;
   const message = Array.isArray(choices) && choices[0] && typeof choices[0] === "object"
     ? (choices[0] as Record<string, unknown>).message
@@ -588,6 +733,7 @@ async function callLlm(
     ? (message as Record<string, unknown>).content
     : null;
   if (typeof content !== "string" || !content.trim()) {
+    logStageFailure("llm_generate", response.status, "No message content");
     throw new Error("LLM returned no message content.");
   }
   return content.trim();
@@ -599,7 +745,10 @@ async function* streamLlm(
   maxTokens: number,
   fetcher: Fetcher,
 ): AsyncGenerator<string> {
-  const response = await fetcher(validateHttpsUrl(config.llmBaseUrl, "LLM_BASE_URL"), {
+  const sensitiveContent = messages
+    .filter(message => message.role !== "system")
+    .map(message => message.content);
+  const response = await fetchForStage(fetcher, llmEndpoint(config), {
     method: "POST",
     redirect: "error",
     headers: {
@@ -614,17 +763,34 @@ async function* streamLlm(
       max_tokens: maxTokens,
       stream: true,
     }),
-  });
-  if (!response.ok) throw safeResponseError(`${config.llmProvider} LLM`, response.status);
-  if (!response.body) throw new Error("LLM returned an empty stream.");
+  }, "llm_generate");
+  if (!response.ok) {
+    return await providerErrorResponse(
+      response,
+      "llm_generate",
+      sensitiveContent,
+      [config.llmApiKey],
+    );
+  }
+  if (!response.body) {
+    logStageFailure("llm_generate", response.status, "Empty response stream");
+    throw new Error("LLM returned an empty stream.");
+  }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let pending = "";
   let done = false;
+  let emittedContent = false;
   try {
     while (!done) {
-      const result = await reader.read();
+      let result: ReadableStreamReadResult<Uint8Array>;
+      try {
+        result = await reader.read();
+      } catch {
+        logStageFailure("llm_generate", response.status, "Network stream failed");
+        throw new Error("LLM stream failed.");
+      }
       pending += decoder.decode(result.value, { stream: !result.done });
       const lines = pending.split(/\r?\n/);
       pending = lines.pop() ?? "";
@@ -639,7 +805,18 @@ async function* streamLlm(
         try {
           payload = JSON.parse(data) as Record<string, unknown>;
         } catch {
+          logStageFailure("llm_generate", response.status, "Invalid stream response");
           throw new Error("LLM stream returned invalid data.");
+        }
+        if (payload.error !== undefined) {
+          logStageFailure(
+            "llm_generate",
+            response.status,
+            providerErrorText(payload),
+            sensitiveContent,
+            [config.llmApiKey],
+          );
+          throw new Error("LLM stream returned a provider error.");
         }
         const choices = payload.choices;
         const choice = Array.isArray(choices) ? choices[0] as Record<string, unknown> | undefined : undefined;
@@ -647,12 +824,18 @@ async function* streamLlm(
         const content = delta && typeof delta === "object"
           ? (delta as Record<string, unknown>).content
           : null;
-        if (typeof content === "string" && content) yield content;
+        if (typeof content === "string" && content) {
+          emittedContent = true;
+          yield content;
+        }
       }
       if (result.done) break;
     }
   } finally {
     await reader.cancel().catch(() => undefined);
+  }
+  if (!emittedContent) {
+    logStageFailure("llm_generate", response.status, "No streamed message content");
   }
 }
 
