@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -17,7 +19,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Court Limitation Period & Appeal Deadline Tracker",
   description:
     "Track court appeal deadlines and filing dates with automated countdown reminders. Set custom milestone alerts for litigation matters.",
@@ -30,17 +32,17 @@ export const metadata: Metadata = {
     "advocate case management app",
   ],
   alternates: {
-    canonical: "https://diarylex.com/limitation-tracker/",
+    canonical: SITE_URL("/limitation-tracker/"),
   },
   openGraph: {
     title: "Court Limitation Period & Appeal Deadline Tracker | DiaryLex",
     description:
       "Set deadline countdown alerts, track appeal filing dates, and get milestone alerts for litigation matters.",
-    url: "https://diarylex.com/limitation-tracker/",
+    url: SITE_URL("/limitation-tracker/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -50,7 +52,7 @@ const jsonLd = {
       "name": "DiaryLex Limitation Period Tracker",
       "applicationCategory": "LegalApplication",
       "operatingSystem": "Web, iOS, Android",
-      "url": "https://diarylex.com/limitation-tracker/",
+      "url": SITE_URL("/limitation-tracker/"),
       "description":
         "Deadline countdown alerts and filing reminder system for litigation counsel. Set critical appeal dates, filing cutoffs, and milestone alerts.",
       "offers": {
@@ -66,13 +68,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Limitation Tracker",
-          "item": "https://diarylex.com/limitation-tracker/",
+          "item": SITE_URL("/limitation-tracker/"),
         },
       ],
     },

@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -18,7 +20,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "WhatsApp Client Alerts & Court Reminders",
   description:
     "Send instant court hearing summaries, next date alerts, and case status updates to clients via 1-click WhatsApp messaging. Built for litigation lawyers.",
@@ -31,17 +33,17 @@ export const metadata: Metadata = {
     "lawyer client communication",
   ],
   alternates: {
-    canonical: "https://diarylex.com/whatsapp-client-alerts/",
+    canonical: SITE_URL("/whatsapp-client-alerts/"),
   },
   openGraph: {
     title: "WhatsApp Client Alerts & Court Reminders | DiaryLex",
     description:
       "Send professional court date notices and hearing summaries directly to clients via 1-click WhatsApp.",
-    url: "https://diarylex.com/whatsapp-client-alerts/",
+    url: SITE_URL("/whatsapp-client-alerts/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -51,7 +53,7 @@ const jsonLd = {
       "name": "DiaryLex WhatsApp Client Alerts",
       "applicationCategory": "CommunicationApplication, LegalApplication",
       "operatingSystem": "Web, iOS, Android",
-      "url": "https://diarylex.com/whatsapp-client-alerts/",
+      "url": SITE_URL("/whatsapp-client-alerts/"),
       "description":
         "1-click WhatsApp case progress notifications and court date reminders for litigation counsel and law practices.",
       "offers": {
@@ -67,13 +69,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "WhatsApp Client Alerts",
-          "item": "https://diarylex.com/whatsapp-client-alerts/",
+          "item": SITE_URL("/whatsapp-client-alerts/"),
         },
       ],
     },

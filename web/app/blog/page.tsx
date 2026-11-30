@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -14,7 +16,7 @@ import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { BLOG_POSTS } from "@/lib/blogData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Legal Practice & Litigation Tech Blog",
   description:
     "Practical guides and insights on court hearing management, limitation tracking, chamber accounting, and legal tech for advocates and law practices.",
@@ -26,30 +28,30 @@ export const metadata: Metadata = {
     "legal tech insights",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/",
+    canonical: SITE_URL("/blog/"),
   },
   openGraph: {
     title: "Legal Practice & Litigation Tech Blog | DiaryLex",
     description:
       "Actionable insights on digitizing court diaries, calculating limitation deadlines, chamber accounting, and client communication.",
-    url: "https://diarylex.com/blog/",
+    url: SITE_URL("/blog/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Blog",
-      "@id": "https://diarylex.com/blog/#blog",
-      "url": "https://diarylex.com/blog/",
+      "@id": SITE_URL("/blog/#blog"),
+      "url": SITE_URL("/blog/"),
       "name": "DiaryLex Legal Practice & Litigation Tech Blog",
       "description":
         "In-depth guides for litigation lawyers on court docketing, limitation countdowns, chamber accounting, and practice automation.",
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
     },
     {
@@ -59,13 +61,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
       ],
     },

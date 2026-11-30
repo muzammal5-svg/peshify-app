@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, Sparkles, MessageSquare } from "lucide-react";
@@ -6,7 +8,7 @@ import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { ContactClient } from "@/components/marketing/ContactClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Contact Chamber Support & Sales",
   description:
     "Get in touch with DiaryLex chamber onboarding specialists. Reach us via WhatsApp, direct phone, or email for law firm setup and custom migration.",
@@ -17,25 +19,25 @@ export const metadata: Metadata = {
     "law firm software demo",
   ],
   alternates: {
-    canonical: "https://diarylex.com/contact/",
+    canonical: SITE_URL("/contact/"),
   },
   openGraph: {
     title: "Contact Chamber Support & Sales | DiaryLex",
     description:
       "Get in touch with DiaryLex chamber onboarding specialists. Reach us via WhatsApp, phone, or email.",
-    url: "https://diarylex.com/contact/",
+    url: SITE_URL("/contact/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "ContactPage",
-      "@id": "https://diarylex.com/contact/#contact",
-      "url": "https://diarylex.com/contact/",
+      "@id": SITE_URL("/contact/#contact"),
+      "url": SITE_URL("/contact/"),
       "name": "Contact DiaryLex",
       "description": "Contact DiaryLex chamber onboarding and customer support.",
     },
@@ -46,13 +48,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Contact",
-          "item": "https://diarylex.com/contact/",
+          "item": SITE_URL("/contact/"),
         },
       ],
     },

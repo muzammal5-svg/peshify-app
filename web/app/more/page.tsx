@@ -14,7 +14,10 @@ import { Badge }       from "@/components/ui/Badge";
 import { RoleBadge }   from "@/components/ui/Badge";
 import { useAuth }     from "@/providers/AuthProvider";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { useState }    from "react";
+import { useEffect, useState }    from "react";
+import { QANOON_GUIDE_ENABLED } from "@/lib/featureFlags";
+import { QanoonGuideMark } from "@/components/qanoon-guide/QanoonGuideMark";
+import { hasVisitedQanoonGuide } from "@/lib/qanoon-guide-visit";
 
 interface MenuItem {
   label:   string;
@@ -29,6 +32,9 @@ function MorePage() {
   const { t }                             = useTranslation();
   const { profile, unreadCount, signOut } = useAuth();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [qgNew, setQgNew] = useState(false);
+
+  useEffect(() => { setQgNew(!hasVisitedQanoonGuide()); }, []);
 
   const menuItems: MenuItem[] = [
     {
@@ -53,6 +59,14 @@ function MorePage() {
       icon:  HelpCircle,
     },
   ];
+
+  if (QANOON_GUIDE_ENABLED) {
+    menuItems.unshift({
+      label: t("more.qanoonGuide"),
+      href: "/qanoon-guide",
+      icon: QanoonGuideMark,
+    });
+  }
 
   if (profile?.role === "super_admin") {
     menuItems.unshift({
@@ -100,13 +114,14 @@ function MorePage() {
         <Card padding="none" className="divide-y divide-border overflow-hidden">
           {menuItems.map((item) => {
             const Inner = (
-              <div className="flex items-center gap-3.5 px-4 py-4">
+              <div className={`flex items-center gap-3.5 px-4 py-4 ${item.href === "/qanoon-guide" ? "qg-nav-link" : ""}`}>
                 <div className="w-8 h-8 rounded-lg bg-secondary/40 border border-border/50 flex items-center justify-center flex-shrink-0">
-                  <item.icon className={`w-4 h-4 ${item.danger ? "text-danger" : "text-muted-foreground"}`} />
+                  <item.icon className={`w-5 h-5 ${item.href === "/qanoon-guide" ? "" : item.danger ? "text-danger" : "text-muted-foreground"}`} />
                 </div>
                 <span className={`flex-1 text-sm font-medium ${item.danger ? "text-danger" : "text-foreground"}`}>
                   {item.label}
                 </span>
+                {item.href === "/qanoon-guide" && qgNew && <span className="rounded-full bg-[var(--qg-gold)]/15 px-2 py-0.5 text-[9px] font-bold text-[var(--qg-gold)]">AI</span>}
                 {item.badge && item.badge > 0 ? (
                   <Badge variant="danger" size="sm">{item.badge > 99 ? "99+" : item.badge}</Badge>
                 ) : (

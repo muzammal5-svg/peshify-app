@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run build:seo && next build",
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx",
-    "export": "next build",
+    "export": "npm run build",
+    "build:seo": "node scripts/build-seo-assets.mjs",
     "cap:sync": "npx cap sync",
     "cap:android": "npx cap open android",
     "cap:ios": "npx cap open ios",

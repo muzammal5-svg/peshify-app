@@ -14,6 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
+      qg_chats: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      qg_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          rating: number
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          rating: number
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          rating?: number
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      qg_messages: {
+        Row: {
+          chat_id: string
+          content: string
+          created_at: string
+          id: string
+          language: string
+          parent_message_id: string | null
+          role: "user" | "assistant"
+          sources: Json
+          user_id: string
+        }
+        Insert: {
+          chat_id: string
+          content: string
+          created_at?: string
+          id?: string
+          language?: string
+          parent_message_id?: string | null
+          role: "user" | "assistant"
+          sources?: Json
+          user_id: string
+        }
+        Update: {
+          chat_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          language?: string
+          parent_message_id?: string | null
+          role?: "user" | "assistant"
+          sources?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      qg_usage: {
+        Row: {
+          count: number
+          day: string
+          user_id: string
+        }
+        Insert: {
+          count?: number
+          day?: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       case_activity_log: {
         Row: {
           actor_id: string | null

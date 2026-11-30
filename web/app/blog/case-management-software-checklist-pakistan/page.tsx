@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -14,7 +16,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Case Management Software Checklist Pakistan",
   description:
     "Essential checklist for Pakistani advocates evaluating legal case management software: cause lists, High Court benches, limitation tracking & Urdu support.",
@@ -27,29 +29,29 @@ export const metadata: Metadata = {
     "court cause list tracker",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/case-management-software-checklist-pakistan/",
+    canonical: SITE_URL("/blog/case-management-software-checklist-pakistan/"),
   },
   openGraph: {
     title: "Case Management Software Checklist Pakistan | DiaryLex",
     description:
       "A comprehensive buying guide and evaluation checklist for litigation advocates and law firms adopting case management software in Pakistan.",
-    url: "https://diarylex.com/blog/case-management-software-checklist-pakistan/",
+    url: SITE_URL("/blog/case-management-software-checklist-pakistan/"),
     siteName: "DiaryLex",
     type: "article",
     publishedTime: "2024-11-19T00:00:00.000Z",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": "https://diarylex.com/blog/case-management-software-checklist-pakistan/#article",
+      "@id": SITE_URL("/blog/case-management-software-checklist-pakistan/#article"),
       "headline": "Case Management Software Checklist for Law Firms in Pakistan",
       "description":
         "Essential checklist for Pakistani advocates evaluating legal case management software: cause lists, High Court benches, limitation tracking & Urdu support.",
-      "url": "https://diarylex.com/blog/case-management-software-checklist-pakistan/",
+      "url": SITE_URL("/blog/case-management-software-checklist-pakistan/"),
       "datePublished": "2024-11-19T00:00:00.000Z",
       "dateModified": "2024-11-20T00:00:00.000Z",
       "author": {
@@ -57,9 +59,9 @@ const jsonLd = {
         "name": "DiaryLex Legal Tech Evaluation Desk",
       },
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
-      "mainEntityOfPage": "https://diarylex.com/blog/case-management-software-checklist-pakistan/",
+      "mainEntityOfPage": SITE_URL("/blog/case-management-software-checklist-pakistan/"),
     },
     {
       "@type": "BreadcrumbList",
@@ -68,19 +70,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Case Management Software Checklist",
-          "item": "https://diarylex.com/blog/case-management-software-checklist-pakistan/",
+          "item": SITE_URL("/blog/case-management-software-checklist-pakistan/"),
         },
       ],
     },

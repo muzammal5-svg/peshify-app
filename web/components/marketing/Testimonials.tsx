@@ -28,13 +28,13 @@ export function Testimonials({ reviews = REAL_TESTIMONIALS }: { reviews?: Testim
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
           <span className="text-xs font-bold uppercase tracking-wider text-primary">
-            Advocate Experiences
+            {t("marketing.earlyFeedbackEyebrow")}
           </span>
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-            What Counsel Say About DiaryLex
+            {t("marketing.earlyFeedbackTitle")}
           </h2>
           <p className="text-sm md:text-base text-muted-foreground">
-            Verified feedback from litigation advocates, counsel, and law partnerships worldwide.
+            {t("marketing.earlyFeedbackBody")}
           </p>
         </div>
 

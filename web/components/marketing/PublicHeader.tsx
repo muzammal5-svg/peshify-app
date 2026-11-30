@@ -23,6 +23,7 @@ import {
 import { useAuth } from "@/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 import { SITE, phoneLink } from "@/lib/siteConfig";
+import { QG_MARKETING_ENABLED } from "@/lib/featureFlags";
 import { Logo } from "@/components/shared/Logo";
 
 interface PublicHeaderProps {
@@ -87,6 +88,13 @@ const FEATURE_DROPDOWN_ITEMS = [
     desc: "Client retainers, court fee stamps & expense vouchers",
     icon: Receipt,
   },
+  ...(QG_MARKETING_ENABLED ? [{
+    href: "/features/qanoon-guide/",
+    title: "Qanoon Guide",
+    desc: "Legal research for Pakistani statutes with source links",
+    icon: Scale,
+    badge: "Beta",
+  }] : []),
 ];
 
 export function PublicHeader({ overDark = false }: PublicHeaderProps) {
@@ -141,7 +149,8 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
     pathname?.startsWith("/chamber-management-software") ||
     pathname?.startsWith("/case-tracking-software") ||
     pathname === "/features" ||
-    pathname === "/features/";
+    pathname === "/features/" ||
+    (QG_MARKETING_ENABLED && pathname?.startsWith("/features/qanoon-guide"));
 
   const MAIN_NAV = [
     { href: "/pricing/", label: "Pricing" },
@@ -239,16 +248,16 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
                             <div className="space-y-0.5 flex-1 min-w-0">
                               <div className="flex items-center gap-2">
                                 <span className="font-semibold text-xs text-white group-hover:text-amber-300 transition-colors">
-                                  {item.title}
+                                  {item.href === "/features/qanoon-guide/" ? t("marketing.qgNav") : item.title}
                                 </span>
                                 {item.badge && (
                                   <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30">
-                                    {item.badge}
+                                    {item.href === "/features/qanoon-guide/" ? t("marketing.qgBadgeShort") : item.badge}
                                   </span>
                                 )}
                               </div>
                               <p className="text-[11px] text-zinc-400 leading-snug line-clamp-1">
-                                {item.desc}
+                              {item.href === "/features/qanoon-guide/" ? t("marketing.qgNavDesc") : item.desc}
                               </p>
                             </div>
                           </Link>
@@ -393,7 +402,7 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
                             : "text-[#EDE8E0] hover:bg-white/[0.04]"
                         )}
                       >
-                        <span>{item.title}</span>
+                        <span>{item.href === "/features/qanoon-guide/" ? t("marketing.qgNav") : item.title}</span>
                         {active && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
                       </Link>
                     );

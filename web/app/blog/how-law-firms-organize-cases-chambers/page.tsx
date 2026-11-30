@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -18,7 +20,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "How Law Firms Organize Multiple Active Litigation Cases | DiaryLex",
   description:
     "A practical operations guide for law firms and chambers managing 100+ active litigation cases: multi-associate delegation, morning cause lists, stage tracking, and client files.",
@@ -31,13 +33,13 @@ export const metadata: Metadata = {
     "chamber cause list management",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/how-law-firms-organize-cases-chambers/",
+    canonical: SITE_URL("/blog/how-law-firms-organize-cases-chambers/"),
   },
   openGraph: {
     title: "How Law Firms & Chambers Can Organize Multiple Active Litigation Cases",
     description:
       "Managing active litigation across high courts and district benches requires structured delegation. Discover how top legal chambers streamline dockets and associate workflows.",
-    url: "https://diarylex.com/blog/how-law-firms-organize-cases-chambers/",
+    url: SITE_URL("/blog/how-law-firms-organize-cases-chambers/"),
     siteName: "DiaryLex",
     type: "article",
     publishedTime: "2024-11-21T00:00:00.000Z",
@@ -50,18 +52,18 @@ export const metadata: Metadata = {
       "Managing active litigation across high courts and district benches requires structured delegation. Discover how top legal chambers streamline dockets and associate workflows.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": "https://diarylex.com/blog/how-law-firms-organize-cases-chambers/#article",
+      "@id": SITE_URL("/blog/how-law-firms-organize-cases-chambers/#article"),
       "headline": "How Law Firms & Chambers Can Organize Multiple Active Litigation Cases",
       "description":
         "A practical operations guide for law firms and chambers managing 100+ active litigation cases: multi-associate delegation, morning cause lists, stage tracking, and client files.",
-      "url": "https://diarylex.com/blog/how-law-firms-organize-cases-chambers/",
+      "url": SITE_URL("/blog/how-law-firms-organize-cases-chambers/"),
       "datePublished": "2024-11-21T00:00:00.000Z",
       "dateModified": "2024-11-22T00:00:00.000Z",
       "author": {
@@ -69,9 +71,9 @@ const jsonLd = {
         "name": "DiaryLex Litigation Operations Group",
       },
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
-      "mainEntityOfPage": "https://diarylex.com/blog/how-law-firms-organize-cases-chambers/",
+      "mainEntityOfPage": SITE_URL("/blog/how-law-firms-organize-cases-chambers/"),
     },
     {
       "@type": "BreadcrumbList",
@@ -80,19 +82,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "How Law Firms Organize Cases",
-          "item": "https://diarylex.com/blog/how-law-firms-organize-cases-chambers/",
+          "item": SITE_URL("/blog/how-law-firms-organize-cases-chambers/"),
         },
       ],
     },

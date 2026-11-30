@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Wallet, MessageSquare, Mail } from "lucide-react";
@@ -7,21 +9,21 @@ import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { LegalDocument } from "@/components/marketing/LegalDocument";
 import { SITE, whatsappLink } from "@/lib/siteConfig";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Refund Policy",
   description:
     "Read the DiaryLex Refund Policy for chamber subscriptions, billing terms, and cancellation guarantees.",
   alternates: {
-    canonical: "https://diarylex.com/refund-policy/",
+    canonical: SITE_URL("/refund-policy/"),
   },
   openGraph: {
     title: "Refund Policy | DiaryLex Legal Platform",
     description: "Clear refund and cancellation policies for DiaryLex legal practice software.",
-    url: "https://diarylex.com/refund-policy/",
+    url: SITE_URL("/refund-policy/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 export default function RefundPolicyPage() {
   return (

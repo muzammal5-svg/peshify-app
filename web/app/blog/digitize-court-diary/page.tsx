@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -14,7 +16,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "How Lawyers Can Digitize Their Court Diary",
   description:
     "Learn step-by-step how advocates and law chambers can transition from paper diaries to a modern digital court hearing diary without losing crucial data.",
@@ -26,29 +28,29 @@ export const metadata: Metadata = {
     "daily cause list tracker",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/digitize-court-diary/",
+    canonical: SITE_URL("/blog/digitize-court-diary/"),
   },
   openGraph: {
     title: "How Lawyers Can Digitize Their Court Diary | DiaryLex",
     description:
       "A practical guide for advocates and litigation law firms transitioning from paper registers to a digital courtroom diary.",
-    url: "https://diarylex.com/blog/digitize-court-diary/",
+    url: SITE_URL("/blog/digitize-court-diary/"),
     siteName: "DiaryLex",
     type: "article",
     publishedTime: "2024-11-15T00:00:00.000Z",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": "https://diarylex.com/blog/digitize-court-diary/#article",
+      "@id": SITE_URL("/blog/digitize-court-diary/#article"),
       "headline": "How Lawyers Can Digitize Their Court Hearing Diary",
       "description":
         "Learn step-by-step how advocates and law chambers can transition from paper diaries to a modern digital court hearing diary without losing crucial data.",
-      "url": "https://diarylex.com/blog/digitize-court-diary/",
+      "url": SITE_URL("/blog/digitize-court-diary/"),
       "datePublished": "2024-11-15T00:00:00.000Z",
       "dateModified": "2024-11-20T00:00:00.000Z",
       "author": {
@@ -56,9 +58,9 @@ const jsonLd = {
         "name": "DiaryLex Chamber Practice Editorial",
       },
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
-      "mainEntityOfPage": "https://diarylex.com/blog/digitize-court-diary/",
+      "mainEntityOfPage": SITE_URL("/blog/digitize-court-diary/"),
     },
     {
       "@type": "BreadcrumbList",
@@ -67,19 +69,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Digitize Court Diary",
-          "item": "https://diarylex.com/blog/digitize-court-diary/",
+          "item": SITE_URL("/blog/digitize-court-diary/"),
         },
       ],
     },

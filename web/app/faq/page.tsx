@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, HelpCircle, Sparkles, ArrowRight } from "lucide-react";
@@ -5,8 +7,9 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { FAQClient, type FAQItem } from "@/components/marketing/FAQClient";
+import { QG_MARKETING_ENABLED } from "@/lib/featureFlags";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Frequently Asked Questions",
   description:
     "Find answers to common questions about DiaryLex legal case management software, court hearing diary, client alerts, security, and chamber onboarding.",
@@ -18,17 +21,17 @@ export const metadata: Metadata = {
     "DiaryLex help",
   ],
   alternates: {
-    canonical: "https://diarylex.com/faq/",
+    canonical: SITE_URL("/faq/"),
   },
   openGraph: {
     title: "Frequently Asked Questions | DiaryLex Legal Software",
     description:
       "Clear answers about DiaryLex onboarding, courtroom cause lists, limitation tracking, and chamber confidentiality.",
-    url: "https://diarylex.com/faq/",
+    url: SITE_URL("/faq/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const FAQ_DATA: FAQItem[] = [
   {
@@ -100,13 +103,27 @@ const FAQ_DATA: FAQItem[] = [
   },
 ];
 
+if (QG_MARKETING_ENABLED) {
+  FAQ_DATA.push({
+    category: "Qanoon Guide",
+    questions: [
+      { q: "What is Qanoon Guide?", a: "A beta research assistant for searching Pakistani laws and reviewing source-linked statutory text.", qKey: "marketing.qgFaqQ6", aKey: "marketing.qgFaqA6" },
+      { q: "Does Qanoon Guide replace a lawyer?", a: "No. It is a research aid and does not replace a lawyer, legal advice or professional judgment.", qKey: "marketing.qgFaqQ1", aKey: "marketing.qgFaqA1" },
+      { q: "Which laws does Qanoon Guide cover?", a: "Qanoon Guide currently covers Pakistan's major federal laws, including the Penal Code, procedure codes, the Constitution and family and property laws. Provincial laws and court judgments are the next phase. Every answer shows the exact section and a source link, so you can verify it.", qKey: "marketing.qgFaqQ2", aKey: "marketing.qgFaqA2" },
+      { q: "Is client data safe to enter?", a: "Do not enter confidential client or case information.", qKey: "marketing.qgFaqQ5", aKey: "marketing.qgFaqA5" },
+      { q: "Which languages are supported?", a: "English, Urdu and Roman Urdu.", qKey: "marketing.qgFaqQ3", aKey: "marketing.qgFaqA3" },
+      { q: "Is Qanoon Guide free?", a: "Access is offered during beta; terms may change as the service develops.", qKey: "marketing.qgFaqQ4", aKey: "marketing.qgFaqA4" },
+    ],
+  });
+}
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "FAQPage",
-      "@id": "https://diarylex.com/faq/#faq",
-      "url": "https://diarylex.com/faq/",
+      "@id": SITE_URL("/faq/#faq"),
+      "url": SITE_URL("/faq/"),
       "mainEntity": FAQ_DATA.flatMap((cat) =>
         cat.questions.map((q) => ({
           "@type": "Question",
@@ -125,13 +142,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "FAQ",
-          "item": "https://diarylex.com/faq/",
+          "item": SITE_URL("/faq/"),
         },
       ],
     },

@@ -14,16 +14,37 @@ import {
 } from "lucide-react";
 import { whatsappLink, SITE } from "@/lib/siteConfig";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 
 export interface FAQItem {
   category: string;
   questions: Array<{
     q: string;
     a: string;
+    qKey?: string;
+    aKey?: string;
   }>;
 }
 
 export function FAQClient({ faqs }: { faqs: FAQItem[] }) {
+  const { t } = useTranslation();
+  const translateFaqKey = (key: string) => {
+    switch (key) {
+      case "marketing.qgFaqQ1": return t("marketing.qgFaqQ1");
+      case "marketing.qgFaqA1": return t("marketing.qgFaqA1");
+      case "marketing.qgFaqQ2": return t("marketing.qgFaqQ2");
+      case "marketing.qgFaqA2": return t("marketing.qgFaqA2");
+      case "marketing.qgFaqQ3": return t("marketing.qgFaqQ3");
+      case "marketing.qgFaqA3": return t("marketing.qgFaqA3");
+      case "marketing.qgFaqQ4": return t("marketing.qgFaqQ4");
+      case "marketing.qgFaqA4": return t("marketing.qgFaqA4");
+      case "marketing.qgFaqQ5": return t("marketing.qgFaqQ5");
+      case "marketing.qgFaqA5": return t("marketing.qgFaqA5");
+      case "marketing.qgFaqQ6": return t("marketing.qgFaqQ6");
+      case "marketing.qgFaqA6": return t("marketing.qgFaqA6");
+      default: return key;
+    }
+  };
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = useState<string>("All");
   const [openId, setOpenId] = useState<string | null>("0-0");
@@ -34,7 +55,12 @@ export function FAQClient({ faqs }: { faqs: FAQItem[] }) {
     .map((cat, catIdx) => ({
       category: cat.category,
       questions: cat.questions
-        .map((q, qIdx) => ({ ...q, id: `${catIdx}-${qIdx}` }))
+        .map((q, qIdx) => ({
+          ...q,
+          q: q.qKey ? translateFaqKey(q.qKey) : q.q,
+          a: q.aKey ? translateFaqKey(q.aKey) : q.a,
+          id: `${catIdx}-${qIdx}`,
+        }))
         .filter(
           (q) =>
             (selectedCat === "All" || cat.category === selectedCat) &&

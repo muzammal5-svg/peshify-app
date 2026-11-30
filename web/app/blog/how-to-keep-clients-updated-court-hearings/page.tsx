@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -18,7 +20,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "How Advocates Keep Clients Informed Without Constant Phone Calls | DiaryLex",
   description:
     "Learn how litigation lawyers use automated 1-click WhatsApp hearing notices to keep clients informed, eliminate evening phone interruptions, and build trust.",
@@ -31,13 +33,13 @@ export const metadata: Metadata = {
     "client communication for advocates",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/how-to-keep-clients-updated-court-hearings/",
+    canonical: SITE_URL("/blog/how-to-keep-clients-updated-court-hearings/"),
   },
   openGraph: {
     title: "How Advocates Can Keep Clients Informed on Court Hearings Without Constant Phone Calls",
     description:
       "Repetitive client calls disrupt court preparation and trial concentration. Learn how modern chambers automate post-hearing notices while maintaining professional boundaries.",
-    url: "https://diarylex.com/blog/how-to-keep-clients-updated-court-hearings/",
+    url: SITE_URL("/blog/how-to-keep-clients-updated-court-hearings/"),
     siteName: "DiaryLex",
     type: "article",
     publishedTime: "2024-11-22T00:00:00.000Z",
@@ -50,18 +52,18 @@ export const metadata: Metadata = {
       "Repetitive client calls disrupt court preparation and trial concentration. Learn how modern chambers automate post-hearing notices while maintaining professional boundaries.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": "https://diarylex.com/blog/how-to-keep-clients-updated-court-hearings/#article",
+      "@id": SITE_URL("/blog/how-to-keep-clients-updated-court-hearings/#article"),
       "headline": "How Advocates Can Keep Clients Informed on Court Hearings Without Constant Phone Calls",
       "description":
         "Learn how litigation lawyers use automated 1-click WhatsApp hearing notices to keep clients informed, eliminate evening phone interruptions, and build trust.",
-      "url": "https://diarylex.com/blog/how-to-keep-clients-updated-court-hearings/",
+      "url": SITE_URL("/blog/how-to-keep-clients-updated-court-hearings/"),
       "datePublished": "2024-11-22T00:00:00.000Z",
       "dateModified": "2024-11-22T00:00:00.000Z",
       "author": {
@@ -69,9 +71,9 @@ const jsonLd = {
         "name": "DiaryLex Client Care Advisory",
       },
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
-      "mainEntityOfPage": "https://diarylex.com/blog/how-to-keep-clients-updated-court-hearings/",
+      "mainEntityOfPage": SITE_URL("/blog/how-to-keep-clients-updated-court-hearings/"),
     },
     {
       "@type": "BreadcrumbList",
@@ -80,19 +82,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Client Communication Guide",
-          "item": "https://diarylex.com/blog/how-to-keep-clients-updated-court-hearings/",
+          "item": SITE_URL("/blog/how-to-keep-clients-updated-court-hearings/"),
         },
       ],
     },

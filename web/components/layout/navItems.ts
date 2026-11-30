@@ -1,3 +1,5 @@
+import { QANOON_GUIDE_ENABLED } from "@/lib/featureFlags";
+
 export interface NavItem {
   key:            string;   // i18n key inside nav.*
   href:           string;
@@ -26,6 +28,9 @@ export const SIDEBAR_NAV: NavItem[] = [
   { key: "importantForms",href: "/important-forms",icon: "FileText",        mobileVisible: false, sidebarSection: "main" },
   { key: "caseLaws",       href: "/case-laws",      icon: "BookOpen",       mobileVisible: false, sidebarSection: "main" },
   { key: "reminders",     href: "/reminders",      icon: "Bell",            mobileVisible: false, sidebarSection: "main" },
+  ...(QANOON_GUIDE_ENABLED
+    ? [{ key: "qanoonGuide", href: "/qanoon-guide", icon: "Sparkles", mobileVisible: false, sidebarSection: "main" as const }]
+    : []),
   { key: "decided",       href: "/cases/decided",  icon: "CheckSquare",     mobileVisible: false, sidebarSection: "more" },
   { key: "notifications", href: "/notifications",  icon: "BellRing",        mobileVisible: false, sidebarSection: "more" },
   { key: "settings",      href: "/settings",       icon: "Settings",        mobileVisible: false, sidebarSection: "more" },

@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, MessageSquare, Mail, Scale } from "lucide-react";
@@ -7,22 +9,22 @@ import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { LegalDocument } from "@/components/marketing/LegalDocument";
 import { SITE, whatsappLink } from "@/lib/siteConfig";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Privacy Policy",
   description:
     "Read the DiaryLex Privacy Policy: how we protect attorney-client confidentiality, secure court records, and maintain chamber-level data protection.",
   alternates: {
-    canonical: "https://diarylex.com/privacy/",
+    canonical: SITE_URL("/privacy/"),
   },
   openGraph: {
     title: "Privacy Policy | DiaryLex Legal Software",
     description:
       "Our commitment to attorney-client privilege, data protection, and chamber-level access controls.",
-    url: "https://diarylex.com/privacy/",
+    url: SITE_URL("/privacy/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 export default function PrivacyPage() {
   return (

@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -22,7 +24,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Legal Case Tracking Software & Litigation Timeline System | DiaryLex",
   description:
     "Track active litigation cases across procedural stages: preliminary hearings, evidence, interim injunctions, arguments, and final decrees. Sync hearing orders, next dates, and decided case archives.",
@@ -37,13 +39,13 @@ export const metadata: Metadata = {
     "decided case archive software",
   ],
   alternates: {
-    canonical: "https://diarylex.com/case-tracking-software/",
+    canonical: SITE_URL("/case-tracking-software/"),
   },
   openGraph: {
     title: "Legal Case Tracking Software & Litigation Timeline System | DiaryLex",
     description:
       "Precision litigation tracking: monitor active court stages, chronological hearing orders, statutory limitation countdowns, and archive decided judgments.",
-    url: "https://diarylex.com/case-tracking-software/",
+    url: SITE_URL("/case-tracking-software/"),
     siteName: "DiaryLex",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "DiaryLex Legal Case Tracking Software" }],
@@ -55,7 +57,7 @@ export const metadata: Metadata = {
       "Precision litigation tracking: monitor active court stages, chronological hearing orders, statutory limitation countdowns, and archive decided judgments.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -65,7 +67,7 @@ const jsonLd = {
       "name": "DiaryLex Case Tracking Software",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "url": "https://diarylex.com/case-tracking-software/",
+      "url": SITE_URL("/case-tracking-software/"),
       "description":
         "Specialized legal case tracking and litigation timeline software for lawyers and law firms. Tracks procedural stages, hearing order sheets, next dates, and decided cases.",
       "offers": {
@@ -83,19 +85,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Features",
-          "item": "https://diarylex.com/features/",
+          "item": SITE_URL("/features/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Legal Case Tracking Software",
-          "item": "https://diarylex.com/case-tracking-software/",
+          "item": SITE_URL("/case-tracking-software/"),
         },
       ],
     },

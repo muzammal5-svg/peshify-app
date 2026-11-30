@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -12,7 +14,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "How to Track Limitation Periods & Deadlines",
   description:
     "A complete guide for litigation lawyers on calculating and tracking statutory limitation periods, civil revision deadlines, and appellate countdowns.",
@@ -25,29 +27,29 @@ export const metadata: Metadata = {
     "advocate case diary app",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/track-limitation-periods-deadlines/",
+    canonical: SITE_URL("/blog/track-limitation-periods-deadlines/"),
   },
   openGraph: {
     title: "How to Track Limitation Periods & Deadlines | DiaryLex",
     description:
       "A complete guide for litigation lawyers on calculating and tracking statutory limitation periods, civil revision deadlines, and appellate countdowns.",
-    url: "https://diarylex.com/blog/track-limitation-periods-deadlines/",
+    url: SITE_URL("/blog/track-limitation-periods-deadlines/"),
     siteName: "DiaryLex",
     type: "article",
     publishedTime: "2024-11-16T00:00:00.000Z",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": "https://diarylex.com/blog/track-limitation-periods-deadlines/#article",
+      "@id": SITE_URL("/blog/track-limitation-periods-deadlines/#article"),
       "headline": "How to Track Limitation Periods and Never Miss a Deadline",
       "description":
         "A complete guide for litigation lawyers on calculating and tracking statutory limitation periods, civil revision deadlines, and appellate countdowns.",
-      "url": "https://diarylex.com/blog/track-limitation-periods-deadlines/",
+      "url": SITE_URL("/blog/track-limitation-periods-deadlines/"),
       "datePublished": "2024-11-16T00:00:00.000Z",
       "dateModified": "2024-11-20T00:00:00.000Z",
       "author": {
@@ -55,9 +57,9 @@ const jsonLd = {
         "name": "DiaryLex Appellate Practice Group",
       },
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
-      "mainEntityOfPage": "https://diarylex.com/blog/track-limitation-periods-deadlines/",
+      "mainEntityOfPage": SITE_URL("/blog/track-limitation-periods-deadlines/"),
     },
     {
       "@type": "BreadcrumbList",
@@ -66,19 +68,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Track Limitation Periods",
-          "item": "https://diarylex.com/blog/track-limitation-periods-deadlines/",
+          "item": SITE_URL("/blog/track-limitation-periods-deadlines/"),
         },
       ],
     },

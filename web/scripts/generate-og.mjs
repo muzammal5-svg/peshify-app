@@ -1,8 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const root = path.resolve("web");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const siteConfig = JSON.parse(await fs.readFile(path.join(root, "lib/siteConfig.json"), "utf8"));
 const outOg = path.join(root, "public/og.png");
 const logoPath = path.join(root, "public/logo/diarylex-logo-white-text.png");
 const iconPath = path.join(root, "public/logo/app-icon.png");
@@ -117,7 +119,7 @@ async function generateOgImage() {
     <!-- Bottom Domain Bar -->
     <g transform="translate(80, 550)">
       <text x="0" y="0" fill="#38BDF8" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" letter-spacing="0.5">
-        https://diarylex.com
+        ${siteConfig.origin}
       </text>
       <text x="1040" y="0" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="500" text-anchor="end">
         Global Common Law &amp; Appellate Docketing

@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -23,7 +25,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Law Firm Management Software & Practice Operations | DiaryLex",
   description:
     "Cloud law firm management software designed for litigation practices: multi-associate case delegation, centralized cause lists, chamber billing ledgers, and role-based permissions.",
@@ -38,13 +40,13 @@ export const metadata: Metadata = {
     "multi-lawyer case management",
   ],
   alternates: {
-    canonical: "https://diarylex.com/law-firm-management-software/",
+    canonical: SITE_URL("/law-firm-management-software/"),
   },
   openGraph: {
     title: "Law Firm Management Software & Practice Operations | DiaryLex",
     description:
       "Enterprise-grade litigation operations for growing law firms: partner-associate coordination, centralized court boards, client ledgers, and chamber confidentiality.",
-    url: "https://diarylex.com/law-firm-management-software/",
+    url: SITE_URL("/law-firm-management-software/"),
     siteName: "DiaryLex",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "DiaryLex Law Firm Management Software" }],
@@ -56,7 +58,7 @@ export const metadata: Metadata = {
       "Enterprise-grade litigation operations for growing law firms: partner-associate coordination, centralized court boards, client ledgers, and chamber confidentiality.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -66,7 +68,7 @@ const jsonLd = {
       "name": "DiaryLex Law Firm Management Software",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "url": "https://diarylex.com/law-firm-management-software/",
+      "url": SITE_URL("/law-firm-management-software/"),
       "description":
         "Comprehensive law firm management and litigation practice software. Enables legal partnerships and chambers to coordinate associate cause lists, track limitation periods, manage client ledgers, and maintain strict data privacy.",
       "offers": {
@@ -84,19 +86,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Features",
-          "item": "https://diarylex.com/features/",
+          "item": SITE_URL("/features/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Law Firm Management Software",
-          "item": "https://diarylex.com/law-firm-management-software/",
+          "item": SITE_URL("/law-firm-management-software/"),
         },
       ],
     },

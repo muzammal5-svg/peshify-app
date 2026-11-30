@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -23,7 +25,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Chamber Management Software for Advocates & Barristers | DiaryLex",
   description:
     "Dedicated chamber management software for senior advocates, barristers, and legal chambers. Coordinate multi-associate cause lists, hearing delegations, chamber financial ledgers, and litigation dockets.",
@@ -38,13 +40,13 @@ export const metadata: Metadata = {
     "legal practice chamber system",
   ],
   alternates: {
-    canonical: "https://diarylex.com/chamber-management-software/",
+    canonical: SITE_URL("/chamber-management-software/"),
   },
   openGraph: {
     title: "Chamber Management Software for Advocates & Barristers | DiaryLex",
     description:
       "Modern chamber operations for senior advocates, barristers, and clerks: coordinate multi-associate daily cause boards, chamber financial ledgers, and case records.",
-    url: "https://diarylex.com/chamber-management-software/",
+    url: SITE_URL("/chamber-management-software/"),
     siteName: "DiaryLex",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "DiaryLex Chamber Management Software" }],
@@ -56,7 +58,7 @@ export const metadata: Metadata = {
       "Modern chamber operations for senior advocates, barristers, and clerks: coordinate multi-associate daily cause boards, chamber financial ledgers, and case records.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -66,7 +68,7 @@ const jsonLd = {
       "name": "DiaryLex Chamber Management Software",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "url": "https://diarylex.com/chamber-management-software/",
+      "url": SITE_URL("/chamber-management-software/"),
       "description":
         "Specialized legal chamber management software for senior advocates, barristers, and litigation chambers. Features include multi-associate hearing delegation, master cause boards, limitation tracking, and chamber accounting.",
       "offers": {
@@ -84,19 +86,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Features",
-          "item": "https://diarylex.com/features/",
+          "item": SITE_URL("/features/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Chamber Management Software",
-          "item": "https://diarylex.com/chamber-management-software/",
+          "item": SITE_URL("/chamber-management-software/"),
         },
       ],
     },

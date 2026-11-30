@@ -1,85 +1,4 @@
-# robots.txt for DiaryLex LegalTech SaaS (https://diarylex.com)
-
-# 1. OpenAI Search Crawler (ChatGPT Search discovery)
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /dashboard/
-Disallow: /admin/
-Disallow: /cases/
-Disallow: /clients/
-Disallow: /cause-list/
-Disallow: /reminders/
-Disallow: /settings/
-Disallow: /notifications/
-Disallow: /documents/
-Disallow: /profile/
-Disallow: /billing/
-Disallow: /hearings/
-Disallow: /case-laws/
-Disallow: /important-forms/
-Disallow: /more/
-Disallow: /help/
-Disallow: /design-system/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /splash/
-Disallow: /welcome/
-
-# 2. Block general AI training scraper (preserve legal data privacy)
-User-agent: GPTBot
-Disallow: /
-
-# 3. Google Search Crawler
-User-agent: Googlebot
-Allow: /
-Disallow: /dashboard/
-Disallow: /admin/
-Disallow: /cases/
-Disallow: /clients/
-Disallow: /cause-list/
-Disallow: /reminders/
-Disallow: /settings/
-Disallow: /notifications/
-Disallow: /documents/
-Disallow: /profile/
-Disallow: /billing/
-Disallow: /hearings/
-Disallow: /case-laws/
-Disallow: /important-forms/
-Disallow: /more/
-Disallow: /help/
-Disallow: /design-system/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /splash/
-Disallow: /welcome/
-
-# 4. Bing Search Crawler
-User-agent: Bingbot
-Allow: /
-Disallow: /dashboard/
-Disallow: /admin/
-Disallow: /cases/
-Disallow: /clients/
-Disallow: /cause-list/
-Disallow: /reminders/
-Disallow: /settings/
-Disallow: /notifications/
-Disallow: /documents/
-Disallow: /profile/
-Disallow: /billing/
-Disallow: /hearings/
-Disallow: /case-laws/
-Disallow: /important-forms/
-Disallow: /more/
-Disallow: /help/
-Disallow: /design-system/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /splash/
-Disallow: /welcome/
-
-# 5. Default Crawler Directives
+# DiaryLex robots policy
 User-agent: *
 Allow: /
 Disallow: /dashboard/
@@ -101,8 +20,9 @@ Disallow: /help/
 Disallow: /design-system/
 Disallow: /api/
 Disallow: /auth/
+Disallow: /register/
 Disallow: /splash/
 Disallow: /welcome/
+Disallow: /qanoon-guide/
 
-# XML Sitemap Declaration
 Sitemap: https://diarylex.com/sitemap.xml

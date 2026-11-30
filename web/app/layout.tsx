@@ -1,3 +1,5 @@
+import { FOUNDER_PROFILE, SITE_URL } from "@/lib/siteConfig";
+import { QG_MARKETING_ENABLED } from "@/lib/featureFlags";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider }  from "@/providers/ThemeProvider";
@@ -13,7 +15,7 @@ import { ScrollAnimationProvider } from "@/components/shared/ScrollAnimationProv
 import { BRAND }          from "@/lib/brand";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://diarylex.com"),
+  metadataBase: new URL(SITE_URL("/")),
   title: {
     template: `%s | ${BRAND.name}`,
     default: "Court Hearing Diary & Case Management Software | DiaryLex",
@@ -35,7 +37,7 @@ export const metadata: Metadata = {
     "DiaryLex",
   ],
   alternates: {
-    canonical: "https://diarylex.com/",
+    canonical: SITE_URL("/"),
   },
   robots: {
     index: true,
@@ -55,7 +57,7 @@ export const metadata: Metadata = {
     title: "Court Hearing Diary & Case Management Software | DiaryLex",
     description:
       "Legal case management software & court hearing diary for lawyers: track court dates, limitation countdowns, client WhatsApp alerts, and chamber accounts.",
-    url: "https://diarylex.com/",
+    url: SITE_URL("/"),
     siteName: "DiaryLex",
     images: [
       {
@@ -115,29 +117,31 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://diarylex.com/#website",
-      "url": "https://diarylex.com/",
+      "@id": SITE_URL("/#website"),
+      "url": SITE_URL("/"),
       "name": "DiaryLex",
       "alternateName": ["DiaryLex Legal", "DiaryLex Case Management"],
       "description": "Intelligent Legal Case Management & Court Hearing Diary for Modern Law Practices",
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
     },
     {
       "@type": "Organization",
-      "@id": "https://diarylex.com/#organization",
-      "name": "DiaryLex Technologies Ltd.",
-      "url": "https://diarylex.com/",
+      "@id": SITE_URL("/#organization"),
+      "name": "DiaryLex",
+      "legalName": "DiaryLex Technologies Ltd.",
+      "url": SITE_URL("/"),
       "logo": {
         "@type": "ImageObject",
-        "url": "https://diarylex.com/logo/diarylex-logo.webp",
+        "url": SITE_URL("/logo/diarylex-logo.webp"),
         "caption": "DiaryLex Logo",
       },
       "sameAs": [
         "https://twitter.com/diarylex",
         "https://linkedin.com/company/diarylex",
       ],
+      "founder": { "@id": SITE_URL("/#founder") },
       "contactPoint": {
         "@type": "ContactPoint",
         "telephone": "+92-332-3055502",
@@ -147,10 +151,19 @@ const jsonLd = {
       },
     },
     {
+      "@type": "Person",
+      "@id": SITE_URL("/#founder"),
+      "name": FOUNDER_PROFILE.name,
+      "jobTitle": FOUNDER_PROFILE.jobTitle,
+      "worksFor": { "@id": SITE_URL("/#organization") },
+      ...(FOUNDER_PROFILE.bio ? { "description": FOUNDER_PROFILE.bio } : {}),
+      ...(FOUNDER_PROFILE.sameAs.length ? { "sameAs": FOUNDER_PROFILE.sameAs } : {}),
+    },
+    {
       "@type": "SoftwareApplication",
-      "@id": "https://diarylex.com/#application",
+      "@id": SITE_URL("/#application"),
       "name": "DiaryLex",
-      "url": "https://diarylex.com/",
+      "url": SITE_URL("/"),
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
       "description":
@@ -172,6 +185,16 @@ const jsonLd = {
         "Role-Based Multi-Associate Access",
       ],
     },
+    ...(QG_MARKETING_ENABLED ? [{
+      "@type": "SoftwareApplication",
+      "@id": SITE_URL("/features/qanoon-guide/#application"),
+      "name": "Qanoon Guide",
+      "url": SITE_URL("/features/qanoon-guide/"),
+      "applicationCategory": "LegalResearchApplication",
+      "operatingSystem": "Web",
+      "description": "A beta legal research assistant for Pakistani federal laws, with section text and source links.",
+      "additionalProperty": { "@type": "PropertyValue", "name": "Availability", "value": "Beta" },
+    }] : []),
   ],
 };
 

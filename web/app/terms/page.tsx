@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Scale, MessageSquare, Mail } from "lucide-react";
@@ -7,22 +9,22 @@ import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { LegalDocument } from "@/components/marketing/LegalDocument";
 import { SITE, whatsappLink } from "@/lib/siteConfig";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Terms of Service",
   description:
     "Review the DiaryLex Terms of Service governing access and use of our legal case management and court hearing diary platform.",
   alternates: {
-    canonical: "https://diarylex.com/terms/",
+    canonical: SITE_URL("/terms/"),
   },
   openGraph: {
     title: "Terms of Service | DiaryLex Legal Platform",
     description:
       "Terms of Service governing use of DiaryLex legal practice management software.",
-    url: "https://diarylex.com/terms/",
+    url: SITE_URL("/terms/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 export default function TermsPage() {
   return (

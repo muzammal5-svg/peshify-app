@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -17,7 +19,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Chamber Ledger & Law Firm Accounting App",
   description:
     "Manage chamber accounts, client retainer fees, court stamp expenses, and advocate invoicing with DiaryLex chamber ledger software for litigation counsel.",
@@ -30,17 +32,17 @@ export const metadata: Metadata = {
     "lawyer cashbook software",
   ],
   alternates: {
-    canonical: "https://diarylex.com/chamber-ledger/",
+    canonical: SITE_URL("/chamber-ledger/"),
   },
   openGraph: {
     title: "Chamber Ledger & Law Firm Accounting App | DiaryLex",
     description:
       "Chamber ledger, case expense logging, and client retainer accounting engineered for litigation advocates and law firms.",
-    url: "https://diarylex.com/chamber-ledger/",
+    url: SITE_URL("/chamber-ledger/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -50,7 +52,7 @@ const jsonLd = {
       "name": "DiaryLex Chamber Ledger",
       "applicationCategory": "BusinessApplication, LegalApplication",
       "operatingSystem": "Web, iOS, Android",
-      "url": "https://diarylex.com/chamber-ledger/",
+      "url": SITE_URL("/chamber-ledger/"),
       "description":
         "Chamber ledger and client fee accounting software for advocates, barristers, and litigation law firms.",
       "offers": {
@@ -66,13 +68,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Chamber Ledger",
-          "item": "https://diarylex.com/chamber-ledger/",
+          "item": SITE_URL("/chamber-ledger/"),
         },
       ],
     },

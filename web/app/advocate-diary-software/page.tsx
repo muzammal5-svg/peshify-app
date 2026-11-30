@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -24,7 +26,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Advocate Diary Management Software | Digital Court Diary | DiaryLex",
   description:
     "Modern advocate diary management software for lawyers and counsel. Replace paper court diaries (roznamcha) with automated daily cause lists, next hearing dates, and court bench schedules on mobile and desktop.",
@@ -39,13 +41,13 @@ export const metadata: Metadata = {
     "court hearing diary software",
   ],
   alternates: {
-    canonical: "https://diarylex.com/advocate-diary-software/",
+    canonical: SITE_URL("/advocate-diary-software/"),
   },
   openGraph: {
     title: "Advocate Diary Management Software | Digital Court Diary | DiaryLex",
     description:
       "Replace paper court registers with modern advocate diary software. Track daily hearings, court benchmarks, next dates, and limitation periods from anywhere.",
-    url: "https://diarylex.com/advocate-diary-software/",
+    url: SITE_URL("/advocate-diary-software/"),
     siteName: "DiaryLex",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "DiaryLex Advocate Diary Management Software" }],
@@ -57,7 +59,7 @@ export const metadata: Metadata = {
       "Replace paper court registers with modern advocate diary software. Track daily hearings, court benchmarks, next dates, and limitation periods from anywhere.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -67,7 +69,7 @@ const jsonLd = {
       "name": "DiaryLex Advocate Diary Software",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "url": "https://diarylex.com/advocate-diary-software/",
+      "url": SITE_URL("/advocate-diary-software/"),
       "description":
         "Digital advocate diary and court schedule software designed for litigation lawyers and advocates. Organizes daily court appearances, interim orders, next dates, and cause lists.",
       "offers": {
@@ -85,19 +87,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Features",
-          "item": "https://diarylex.com/features/",
+          "item": SITE_URL("/features/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Advocate Diary Software",
-          "item": "https://diarylex.com/advocate-diary-software/",
+          "item": SITE_URL("/advocate-diary-software/"),
         },
       ],
     },

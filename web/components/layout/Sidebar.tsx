@@ -20,6 +20,8 @@ import { useAuth }        from "@/providers/AuthProvider";
 import { SITE, phoneLink } from "@/lib/siteConfig";
 import { cn }             from "@/lib/utils";
 import { SIDEBAR_NAV }    from "./navItems";
+import { QanoonGuideMark } from "@/components/qanoon-guide/QanoonGuideMark";
+import { hasVisitedQanoonGuide, markQanoonGuideVisited } from "@/lib/qanoon-guide-visit";
 
 const ICON_MAP: Record<string, LucideIcon | React.ComponentType<any>> = {
   LayoutDashboard, Calendar, Briefcase, Users,
@@ -37,6 +39,7 @@ export function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }: 
   const { profile, firm, unreadCount, reminderCount, signOut } = useAuth();
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [qgNew, setQgNew] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -47,6 +50,15 @@ export function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }: 
       }
     }
   }, [controlledCollapsed]);
+
+  useEffect(() => {
+    if (pathname.startsWith("/qanoon-guide")) {
+      markQanoonGuideVisited();
+      setQgNew(false);
+    } else {
+      setQgNew(!hasVisitedQanoonGuide());
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (mounted && controlledCollapsed === undefined) {
@@ -73,19 +85,21 @@ export function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }: 
         href={item.href}
         aria-current={isActive ? "page" : undefined}
         title={isCollapsed ? t(`nav.${item.key}`) : undefined}
-        className={cn(
+          className={cn(
           "group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all duration-150 relative select-none",
+            item.key === "qanoonGuide" && "qg-nav-link",
           isActive
             ? "bg-primary/12 text-primary font-semibold shadow-xs"
             : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground font-medium"
         )}
       >
-        {Icon && (
+        {(Icon || item.key === "qanoonGuide") && (
           <span className="relative flex-shrink-0 flex items-center justify-center">
-            <Icon className={cn(
+            {item.key === "qanoonGuide" ? <QanoonGuideMark className="h-5 w-5" /> : Icon && <Icon className={cn(
               "w-4 h-4 transition-colors duration-150",
               isActive ? "text-primary stroke-[2.25]" : "text-muted-foreground group-hover:text-foreground stroke-[1.75]"
-            )} />
+            )} />}
+            {item.key === "qanoonGuide" && qgNew && <span className="absolute -end-2 -top-2 rounded-full bg-[var(--qg-gold)] px-1 text-[8px] font-bold leading-3 text-black">AI</span>}
             {badge > 0 && (
               <span aria-hidden="true" className={cn("absolute -top-1 -end-1 w-2 h-2 rounded-full bg-rose-500 animate-pulse ring-2 ring-card", !isCollapsed && "lg:hidden")} />
             )}
@@ -94,6 +108,7 @@ export function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }: 
         {!isCollapsed && (
           <div className="hidden lg:flex flex-1 items-center justify-between min-w-0">
             <span className="truncate text-xs">{t(`nav.${item.key}`)}</span>
+            {item.key === "qanoonGuide" && qgNew && <span className="rounded-full bg-[var(--qg-gold)]/15 px-1.5 py-0.5 text-[9px] font-bold text-[var(--qg-gold)]">AI</span>}
             {badge > 0 && (
               <span className="text-[10px] font-bold bg-rose-500/15 text-rose-500 border border-rose-500/25 rounded-full px-1.5 py-0.2 leading-tight flex-shrink-0">
                 {badge > 99 ? "99+" : badge}

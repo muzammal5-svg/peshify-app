@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -20,7 +22,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Court Hearing Diary & Daily Cause List App",
   description:
     "Organize daily court cause lists, hearing proceedings, and next dates across High Courts and District Benches. Free digital case diary for lawyers.",
@@ -33,17 +35,17 @@ export const metadata: Metadata = {
     "legal case management software Pakistan",
   ],
   alternates: {
-    canonical: "https://diarylex.com/court-hearing-diary/",
+    canonical: SITE_URL("/court-hearing-diary/"),
   },
   openGraph: {
     title: "Court Hearing Diary & Daily Cause List App | DiaryLex",
     description:
       "Replace paper court diaries with automated daily cause lists, hearing history, and next date tracking across all court benches.",
-    url: "https://diarylex.com/court-hearing-diary/",
+    url: SITE_URL("/court-hearing-diary/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -53,7 +55,7 @@ const jsonLd = {
       "name": "DiaryLex Court Hearing Diary",
       "applicationCategory": "LegalApplication",
       "operatingSystem": "Web, iOS, Android",
-      "url": "https://diarylex.com/court-hearing-diary/",
+      "url": SITE_URL("/court-hearing-diary/"),
       "description":
         "Digital court hearing diary and automated cause list software for litigation advocates and law firms.",
       "offers": {
@@ -69,13 +71,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Court Hearing Diary",
-          "item": "https://diarylex.com/court-hearing-diary/",
+          "item": SITE_URL("/court-hearing-diary/"),
         },
       ],
     },

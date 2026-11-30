@@ -1,3 +1,6 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { FOUNDER_PROFILE } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -16,8 +19,9 @@ import {
 import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
+import { FounderSection } from "@/components/marketing/FounderSection";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "About Us | Mission & Chamber Security",
   description:
     "DiaryLex empowers litigation counsel, advocates, and law chambers with smart case management, automated cause lists, and confidential record security.",
@@ -29,31 +33,40 @@ export const metadata: Metadata = {
     "advocate case diary app",
   ],
   alternates: {
-    canonical: "https://diarylex.com/about/",
+    canonical: SITE_URL("/about/"),
   },
   openGraph: {
     title: "About DiaryLex | Modern Court Diary & Practice OS",
     description:
       "DiaryLex is the intelligent case management platform built for litigation counsel, barristers, and law chambers worldwide.",
-    url: "https://diarylex.com/about/",
+    url: SITE_URL("/about/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "AboutPage",
-      "@id": "https://diarylex.com/about/#about",
-      "url": "https://diarylex.com/about/",
+      "@id": SITE_URL("/about/#about"),
+      "url": SITE_URL("/about/"),
       "name": "About DiaryLex",
       "description":
         "DiaryLex was founded to modernize litigation practice across Pakistan and global court jurisdictions through intelligent hearing docketing and strict client confidentiality.",
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
+    },
+    {
+      "@type": "Person",
+      "@id": SITE_URL("/#founder"),
+      "name": FOUNDER_PROFILE.name,
+      "jobTitle": FOUNDER_PROFILE.jobTitle,
+      "worksFor": { "@id": SITE_URL("/#organization") },
+      ...(FOUNDER_PROFILE.bio ? { "description": FOUNDER_PROFILE.bio } : {}),
+      ...(FOUNDER_PROFILE.sameAs.length ? { "sameAs": FOUNDER_PROFILE.sameAs } : {}),
     },
     {
       "@type": "BreadcrumbList",
@@ -62,13 +75,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "About",
-          "item": "https://diarylex.com/about/",
+          "item": SITE_URL("/about/"),
         },
       ],
     },
@@ -230,56 +243,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Leadership & Chamber Team Placeholder */}
-        <section className="py-20 border-b border-white/[0.08]">
-          <div className={CONTAINER}>
-            <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Our Team</span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white">Engineered by Legal Tech Innovators</h2>
-              <p className="text-xs text-zinc-400">
-                Developed in close consultation with practicing litigation advocates and senior bar members.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
-              <div className="p-6 rounded-xl bg-card border border-white/[0.08] text-center space-y-2">
-                <div className="w-16 h-16 mx-auto rounded-full bg-amber-400/10 text-amber-300 flex items-center justify-center font-bold text-lg border border-amber-400/20">
-                  LP
-                </div>
-                <h3 className="font-bold text-white text-sm">Chamber Legal Product Advisory</h3>
-                <p className="text-[11px] text-amber-400 font-medium">Practicing Litigation Counsel</p>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Advises on courtroom procedure, cause list docketing workflows, and statutory limitation compliance.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-xl bg-card border border-white/[0.08] text-center space-y-2">
-                <div className="w-16 h-16 mx-auto rounded-full bg-blue-400/10 text-blue-300 flex items-center justify-center font-bold text-lg border border-blue-400/20">
-                  SE
-                </div>
-                <h3 className="font-bold text-white text-sm">Systems &amp; Database Architecture</h3>
-                <p className="text-[11px] text-blue-400 font-medium">Enterprise Software Engineering</p>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Specializes in reliable database architecture, chamber data management, and real-time offline synchronization.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-xl bg-card border border-white/[0.08] text-center space-y-2 sm:col-span-2 lg:col-span-1">
-                <div className="w-16 h-16 mx-auto rounded-full bg-emerald-400/10 text-emerald-300 flex items-center justify-center font-bold text-lg border border-emerald-400/20">
-                  CS
-                </div>
-                <h3 className="font-bold text-white text-sm">Chamber Support &amp; Onboarding</h3>
-                <p className="text-[11px] text-emerald-400 font-medium">Advocate Experience Team</p>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Ensures smooth onboarding, historical case data migration, and personalized staff training.
-                </p>
-              </div>
-            </div>
-            <p className="text-center text-[11px] text-zinc-500 mt-6">
-              DiaryLex is advised by practicing litigation advocates and legal technology specialists dedicated to courtroom workflow efficiency.
-            </p>
-          </div>
-        </section>
+        <FounderSection />
 
         {/* CTA Banner */}
         <section className="py-20 text-center bg-gradient-to-b from-[#080E1C] to-[#04060C]">

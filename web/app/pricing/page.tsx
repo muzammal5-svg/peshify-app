@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -15,7 +17,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "DiaryLex Pricing | Free Early Access",
   description:
     "Start free during Early Access with full litigation case management, court hearing diary alerts, limitation tracking, and chamber ledger.",
@@ -27,17 +29,17 @@ export const metadata: Metadata = {
     "lawyer billing app",
   ],
   alternates: {
-    canonical: "https://diarylex.com/pricing/",
+    canonical: SITE_URL("/pricing/"),
   },
   openGraph: {
     title: "DiaryLex Pricing | Free Early Access",
     description:
       "Start free with full litigation management, court hearing diary, limitation countdowns, and chamber ledger.",
-    url: "https://diarylex.com/pricing/",
+    url: SITE_URL("/pricing/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -67,13 +69,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Pricing",
-          "item": "https://diarylex.com/pricing/",
+          "item": SITE_URL("/pricing/"),
         },
       ],
     },

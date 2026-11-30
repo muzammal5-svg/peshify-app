@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -23,7 +25,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Legal Case Management Software for Lawyers & Law Firms | DiaryLex",
   description:
     "Comprehensive legal case management software engineered for advocates, litigation counsel, and law practices. Organize case files, court dockets, hearing records, and client updates in one secure workspace.",
@@ -38,13 +40,13 @@ export const metadata: Metadata = {
     "advocate case management app",
   ],
   alternates: {
-    canonical: "https://diarylex.com/legal-case-management-software/",
+    canonical: SITE_URL("/legal-case-management-software/"),
   },
   openGraph: {
     title: "Legal Case Management Software for Lawyers & Law Firms | DiaryLex",
     description:
       "Modern litigation management for advocates and law practices: centralize case dockets, track court hearing timelines, automate cause lists, and safeguard attorney-client privilege.",
-    url: "https://diarylex.com/legal-case-management-software/",
+    url: SITE_URL("/legal-case-management-software/"),
     siteName: "DiaryLex",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "DiaryLex Legal Case Management Software" }],
@@ -56,7 +58,7 @@ export const metadata: Metadata = {
       "Modern litigation management for advocates and law practices: centralize case dockets, track court hearing timelines, automate cause lists, and safeguard attorney-client privilege.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -66,7 +68,7 @@ const jsonLd = {
       "name": "DiaryLex Legal Case Management Software",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "url": "https://diarylex.com/legal-case-management-software/",
+      "url": SITE_URL("/legal-case-management-software/"),
       "description":
         "Cloud-based legal case management software for litigation lawyers, advocates, and law firms. Features include digital case dockets, court hearing tracking, statutory limitation countdowns, and chamber accounting.",
       "offers": {
@@ -84,19 +86,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Features",
-          "item": "https://diarylex.com/features/",
+          "item": SITE_URL("/features/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Legal Case Management Software",
-          "item": "https://diarylex.com/legal-case-management-software/",
+          "item": SITE_URL("/legal-case-management-software/"),
         },
       ],
     },

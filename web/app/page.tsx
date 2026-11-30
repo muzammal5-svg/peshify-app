@@ -1,15 +1,19 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Landing } from "@/components/marketing/Landing";
 import { AuthRedirect } from "@/components/marketing/AuthRedirect";
+import { QG_MARKETING_ENABLED } from "@/lib/featureFlags";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Court Hearing Diary & Case Management Software | DiaryLex",
-  description:
-    "Legal case management software & court hearing diary for lawyers worldwide: daily cause lists, limitation countdowns, and 1-click WhatsApp client alerts.",
+  description: QG_MARKETING_ENABLED
+    ? "DiaryLex is a court hearing diary and case management platform for Pakistani advocates. Qanoon Guide is its beta legal research assistant for Pakistani laws."
+    : "DiaryLex is a court hearing diary and case management platform for Pakistani advocates, with cause lists, limitation reminders, and client alerts.",
   alternates: {
-    canonical: "https://diarylex.com/",
+    canonical: SITE_URL("/"),
   },
-};
+});
 
 export default function HomePage() {
   return (

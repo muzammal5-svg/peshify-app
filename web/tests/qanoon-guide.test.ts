@@ -114,8 +114,10 @@ describe("Qanoon Guide research core", () => {
 
   it("uses the requested Pinecone inference model and query truncation settings", async () => {
     let requestBody: Record<string, unknown> | undefined;
+    let requestHeaders: Headers | undefined;
     const fetcher: typeof fetch = async (input, init) => {
       expect(String(input)).toBe("https://api.pinecone.io/embed");
+      requestHeaders = new Headers(init?.headers);
       requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
       return Response.json({ data: [{ values: Array.from({ length: 1024 }, () => 0) }] });
     };
@@ -125,6 +127,54 @@ describe("Qanoon Guide research core", () => {
       parameters: { input_type: "query", truncate: "END" },
       inputs: [{ text: "section 302 PPC" }],
     });
+    expect(requestHeaders?.get("Api-Key")).toBe(config.pineconeApiKey);
+    expect(requestHeaders?.get("X-Pinecone-Api-Version")).toBe("2025-04");
+    expect(requestHeaders?.get("Content-Type")).toBe("application/json");
+    expect(Object.keys(requestBody ?? {}).sort()).toEqual(["inputs", "model", "parameters"]);
+  });
+
+  it("builds a Pinecone query request with the configured host and optional metadata filter", async () => {
+    let requestBody: Record<string, unknown> | undefined;
+    const fetcher: typeof fetch = async (input, init) => {
+      expect(String(input)).toBe(`https://${config.pineconeIndexHost}/query`);
+      expect(new Headers(init?.headers).get("X-Pinecone-Api-Version")).toBe("2025-04");
+      requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return Response.json({ matches: [] });
+    };
+    await queryIndex([0.25, 0.5], config, { law: { $eq: "THE PPC" } }, fetcher);
+    expect(requestBody).toEqual({
+      vector: [0.25, 0.5], topK: 10, includeMetadata: true,
+      filter: { law: { $eq: "THE PPC" } },
+    });
+  });
+
+  it("builds compatible Gemini rewrite and streaming answer calls", async () => {
+    const llmBodies: Array<Record<string, unknown>> = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      if (String(input) === config.llmBaseUrl) {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        llmBodies.push(body);
+        if (body.stream === true) {
+          return new Response('data: {"choices":[{"delta":{"content":"Answer [SOURCE 1]"}}]}\n\ndata: [DONE]\n\n', {
+            headers: { "Content-Type": "text/event-stream" },
+          });
+        }
+        return Response.json({ choices: [{ message: { content: "theft law" } }] });
+      }
+      if (String(input) === "https://api.pinecone.io/embed") {
+        return Response.json({ data: [{ values: Array.from({ length: 1024 }, () => 0.1) }] });
+      }
+      return Response.json({ matches: [{
+        id: "ppc-379", score: 0.9,
+        metadata: { law: "Pakistan Penal Code", year: "1860", section: "379", text: "Whoever commits theft...", source_url: "", status: "current" },
+      }] });
+    };
+    await generateAnswer("What is theft?", { responseLanguage: "en", length: "short", history: [] }, config, () => undefined, fetcher);
+    expect(llmBodies).toHaveLength(2);
+    expect(llmBodies[0]).toMatchObject({ model: config.llmModel, max_tokens: 120 });
+    expect(Object.keys(llmBodies[0]!).sort()).toEqual(["max_tokens", "messages", "model"]);
+    expect(llmBodies[1]).toMatchObject({ model: config.llmModel, max_tokens: 600, stream: true });
+    expect(Object.keys(llmBodies[1]!).sort()).toEqual(["max_tokens", "messages", "model", "stream"]);
   });
 
   it("logs the Pinecone embedding error with echoed question text redacted", async () => {

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/providers/LangProvider";
 import { whatsappLink } from "@/lib/siteConfig";
+import { QG_MARKETING_ENABLED } from "@/lib/featureFlags";
 
 const CONTAINER = "max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8";
 
@@ -137,6 +138,23 @@ export function Landing() {
           </div>
         </div>
       </section>
+
+      {QG_MARKETING_ENABLED && (
+        <section className="border-b border-amber-300/10 bg-gradient-to-r from-amber-400/[0.07] via-transparent to-primary/10 py-12 sm:py-16">
+          <div className={`${CONTAINER} flex flex-col items-start justify-between gap-6 md:flex-row md:items-center`}>
+            <div className="max-w-3xl">
+              <span className="inline-flex rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-[11px] font-semibold text-amber-200">
+                {t("marketing.qgBadge")}
+              </span>
+              <h2 className="mt-4 text-2xl font-bold text-white sm:text-3xl">{t("marketing.qgHeadline")}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-300">{t("marketing.qgIntro")}</p>
+            </div>
+            <Link href="/features/qanoon-guide/" className="btn-secondary inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl border border-amber-300/30 px-5 font-semibold text-amber-100">
+              {t("marketing.qgLearnMore")} <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* ── 3. TRUST STRIP (100% Honest & Factual) ── */}
       <section className="py-10 border-b border-white/[0.08] bg-[#0A0D18]">

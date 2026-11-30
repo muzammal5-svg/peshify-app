@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -18,7 +20,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Paper Court Diary vs Digital Court Diary: Litigation Guide | DiaryLex",
   description:
     "An in-depth comparison between traditional paper court diaries (roznamcha) and digital legal case software. Learn how digital diaries prevent missed hearings and lost files.",
@@ -31,13 +33,13 @@ export const metadata: Metadata = {
     "digitize advocate diary",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/paper-court-diary-vs-digital-court-diary/",
+    canonical: SITE_URL("/blog/paper-court-diary-vs-digital-court-diary/"),
   },
   openGraph: {
     title: "Paper Court Diary vs Digital Court Diary: The Litigation Advocate’s Guide",
     description:
       "Physical registers are vulnerable to damage, theft, and clashing cause lists. Compare the real operational costs and discover how digital diaries transform court advocacy.",
-    url: "https://diarylex.com/blog/paper-court-diary-vs-digital-court-diary/",
+    url: SITE_URL("/blog/paper-court-diary-vs-digital-court-diary/"),
     siteName: "DiaryLex",
     type: "article",
     publishedTime: "2024-11-20T00:00:00.000Z",
@@ -50,18 +52,18 @@ export const metadata: Metadata = {
       "Physical registers are vulnerable to damage, theft, and clashing cause lists. Compare the real operational costs and discover how digital diaries transform court advocacy.",
     images: ["/og.png"],
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": "https://diarylex.com/blog/paper-court-diary-vs-digital-court-diary/#article",
+      "@id": SITE_URL("/blog/paper-court-diary-vs-digital-court-diary/#article"),
       "headline": "Paper Court Diary vs Digital Court Diary: The Litigation Advocate’s Guide",
       "description":
         "An in-depth comparison between traditional paper court diaries (roznamcha) and cloud legal case software. Learn how digital diaries prevent missed hearings and lost files.",
-      "url": "https://diarylex.com/blog/paper-court-diary-vs-digital-court-diary/",
+      "url": SITE_URL("/blog/paper-court-diary-vs-digital-court-diary/"),
       "datePublished": "2024-11-20T00:00:00.000Z",
       "dateModified": "2024-11-22T00:00:00.000Z",
       "author": {
@@ -69,9 +71,9 @@ const jsonLd = {
         "name": "DiaryLex Chamber Practice Editorial",
       },
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
-      "mainEntityOfPage": "https://diarylex.com/blog/paper-court-diary-vs-digital-court-diary/",
+      "mainEntityOfPage": SITE_URL("/blog/paper-court-diary-vs-digital-court-diary/"),
     },
     {
       "@type": "BreadcrumbList",
@@ -80,19 +82,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Paper Court Diary vs Digital Court Diary",
-          "item": "https://diarylex.com/blog/paper-court-diary-vs-digital-court-diary/",
+          "item": SITE_URL("/blog/paper-court-diary-vs-digital-court-diary/"),
         },
       ],
     },

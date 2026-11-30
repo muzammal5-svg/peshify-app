@@ -1,8 +1,23 @@
+import siteConfig from "./siteConfig.json";
+
+export const SITE_ORIGIN = siteConfig.origin;
+export const SITE_URL = (path = "/") => new URL(path, SITE_ORIGIN).toString();
+
+/** Add founder-approved biography and profile URLs when available. */
+export const FOUNDER_PROFILE = {
+  name: "Muhammad Muzammal",
+  jobTitle: "Founder",
+  // TODO: Fill only with founder-approved biography copy.
+  bio: "",
+  // TODO: Add only public profile URLs supplied by the founder.
+  sameAs: [] as string[],
+};
+
 export const SITE = {
   name: "DiaryLex",
   legalName: "DiaryLex Technologies Ltd.",
   tagline: "Intelligent Case Management & Court Hearing Diary for Modern Law Practices",
-  domain: "diarylex.com",
+  domain: new URL(SITE_ORIGIN).hostname,
   whatsapp: "+92 332 3055502", // Legal operations help line / WhatsApp
   phone: "+92 332 3055502",
   email: "support@diarylex.com",

@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -21,8 +23,10 @@ import {
 import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
+import { QanoonGuideFeatureCard } from "@/components/marketing/QanoonGuideFeatureCard";
+import { QG_MARKETING_ENABLED } from "@/lib/featureFlags";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Features Overview | Legal Case Management",
   description:
     "Explore DiaryLex features: court hearing diary, daily cause lists, limitation countdown alerts, WhatsApp client notices, and chamber financial ledger.",
@@ -35,17 +39,17 @@ export const metadata: Metadata = {
     "client WhatsApp alerts for lawyers",
   ],
   alternates: {
-    canonical: "https://diarylex.com/features/",
+    canonical: SITE_URL("/features/"),
   },
   openGraph: {
     title: "Features Overview | Legal Case Management & Diary | DiaryLex",
     description:
       "From automated court cause lists to client hearing notices and limitation countdowns — engineered for litigation attorneys worldwide.",
-    url: "https://diarylex.com/features/",
+    url: SITE_URL("/features/"),
     siteName: "DiaryLex",
     type: "website",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -55,7 +59,7 @@ const jsonLd = {
       "name": "DiaryLex Legal Practice Platform",
       "applicationCategory": "BusinessApplication, LegalApplication",
       "operatingSystem": "Web, iOS, Android",
-      "url": "https://diarylex.com/features/",
+      "url": SITE_URL("/features/"),
       "description":
         "Comprehensive litigation management, court hearing diary, limitation alerts, and chamber ledger for litigation advocates and law firms.",
       "offers": {
@@ -71,13 +75,13 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Features",
-          "item": "https://diarylex.com/features/",
+          "item": SITE_URL("/features/"),
         },
       ],
     },
@@ -413,6 +417,7 @@ export default function FeaturesPage() {
                 </div>
               );
             })}
+            {QG_MARKETING_ENABLED && <QanoonGuideFeatureCard />}
           </div>
         </div>
       </section>

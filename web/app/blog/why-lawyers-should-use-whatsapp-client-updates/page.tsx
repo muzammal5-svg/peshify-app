@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/siteConfig";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -14,7 +16,7 @@ import { PublicHeader } from "@/components/marketing/PublicHeader";
 import { PublicFooter } from "@/components/marketing/PublicFooter";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Why Lawyers Should Use WhatsApp Updates",
   description:
     "Discover how automated WhatsApp case alerts reduce repetitive client phone calls, improve client satisfaction, and safeguard professional boundaries.",
@@ -26,29 +28,29 @@ export const metadata: Metadata = {
     "wakeel case diary app",
   ],
   alternates: {
-    canonical: "https://diarylex.com/blog/why-lawyers-should-use-whatsapp-client-updates/",
+    canonical: SITE_URL("/blog/why-lawyers-should-use-whatsapp-client-updates/"),
   },
   openGraph: {
     title: "Why Lawyers Should Use WhatsApp Client Updates | DiaryLex",
     description:
       "How litigation counsel use 1-click WhatsApp hearing summaries to eliminate repetitive calls and build client trust.",
-    url: "https://diarylex.com/blog/why-lawyers-should-use-whatsapp-client-updates/",
+    url: SITE_URL("/blog/why-lawyers-should-use-whatsapp-client-updates/"),
     siteName: "DiaryLex",
     type: "article",
     publishedTime: "2024-11-18T00:00:00.000Z",
   },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": "https://diarylex.com/blog/why-lawyers-should-use-whatsapp-client-updates/#article",
+      "@id": SITE_URL("/blog/why-lawyers-should-use-whatsapp-client-updates/#article"),
       "headline": "Why Lawyers Should Use WhatsApp Updates for Clients",
       "description":
         "Discover how automated WhatsApp case alerts reduce repetitive client phone calls, improve client satisfaction, and safeguard professional boundaries.",
-      "url": "https://diarylex.com/blog/why-lawyers-should-use-whatsapp-client-updates/",
+      "url": SITE_URL("/blog/why-lawyers-should-use-whatsapp-client-updates/"),
       "datePublished": "2024-11-18T00:00:00.000Z",
       "dateModified": "2024-11-20T00:00:00.000Z",
       "author": {
@@ -56,9 +58,9 @@ const jsonLd = {
         "name": "DiaryLex Litigation Tech Advisory",
       },
       "publisher": {
-        "@id": "https://diarylex.com/#organization",
+        "@id": SITE_URL("/#organization"),
       },
-      "mainEntityOfPage": "https://diarylex.com/blog/why-lawyers-should-use-whatsapp-client-updates/",
+      "mainEntityOfPage": SITE_URL("/blog/why-lawyers-should-use-whatsapp-client-updates/"),
     },
     {
       "@type": "BreadcrumbList",
@@ -67,19 +69,19 @@ const jsonLd = {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://diarylex.com/",
+          "item": SITE_URL("/"),
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": "https://diarylex.com/blog/",
+          "item": SITE_URL("/blog/"),
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Why Lawyers Use WhatsApp",
-          "item": "https://diarylex.com/blog/why-lawyers-should-use-whatsapp-client-updates/",
+          "item": SITE_URL("/blog/why-lawyers-should-use-whatsapp-client-updates/"),
         },
       ],
     },

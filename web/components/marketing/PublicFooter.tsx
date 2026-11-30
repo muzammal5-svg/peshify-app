@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
 import { SITE, whatsappLink, phoneLink } from "@/lib/siteConfig";
+import { QG_MARKETING_ENABLED } from "@/lib/featureFlags";
 
 export function PublicFooter() {
   const { t } = useTranslation();
@@ -125,6 +126,14 @@ export function PublicFooter() {
                   <span>All Features Overview</span>
                 </Link>
               </li>
+              {QG_MARKETING_ENABLED && (
+                <li>
+                  <Link href="/features/qanoon-guide/" className="hover:text-white transition-colors flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                    <span>{t("marketing.qgNav")}</span>
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
