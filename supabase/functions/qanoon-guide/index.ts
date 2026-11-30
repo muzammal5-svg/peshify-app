@@ -1,4 +1,5 @@
 import {
+  ProviderStageError,
   answerIdentity,
   detectLanguage,
   generateAnswer,
@@ -416,9 +417,13 @@ function generationResponse(
           category: result.category,
           search_query: result.search_query,
         }));
-      } catch {
+      } catch (error) {
+        const diagnostic = error instanceof ProviderStageError
+          ? { stage: error.stage, status: error.status }
+          : { stage: "qanoon_guide", status: 0 };
         controller.enqueue(sseEvent("error", {
-          error: "The answering service is unavailable. Please try again later.",
+          ...diagnostic,
+          code: `${diagnostic.stage}_${diagnostic.status}`,
         }));
       } finally {
         controller.close();

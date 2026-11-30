@@ -323,6 +323,13 @@ function validateHttpsUrl(value: string, name: string): string {
 
 type DiagnosticStage = "pinecone_embed" | "pinecone_query" | "llm_generate";
 
+export class ProviderStageError extends Error {
+  constructor(readonly stage: DiagnosticStage, readonly status: number) {
+    super(`Provider request failed with HTTP ${status}.`);
+    this.name = "ProviderStageError";
+  }
+}
+
 function providerErrorText(value: unknown): string {
   if (typeof value === "string") return value;
   if (!value || typeof value !== "object" || Array.isArray(value)) return "";
@@ -411,7 +418,7 @@ async function providerErrorResponse(
     detail = "";
   }
   logStageFailure(stage, response.status, detail, sensitiveContent, secrets);
-  throw new Error(`Provider request failed with HTTP ${response.status}.`);
+  throw new ProviderStageError(stage, response.status);
 }
 
 async function fetchForStage(
@@ -424,7 +431,7 @@ async function fetchForStage(
     return await fetcher(input, init);
   } catch {
     logStageFailure(stage, 0, "Network request failed");
-    throw new Error("Provider network request failed.");
+    throw new ProviderStageError(stage, 0);
   }
 }
 
@@ -440,7 +447,7 @@ async function responseJson(
   const payload: unknown = await response.json().catch(() => null);
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     logStageFailure(stage, response.status, "Invalid provider response");
-    throw new Error("Provider returned an invalid response.");
+    throw new ProviderStageError(stage, response.status);
   }
   return payload as Record<string, unknown>;
 }
@@ -477,7 +484,7 @@ export async function embedQuery(
   if (!Array.isArray(values) || values.length !== 1024 ||
       !values.every(value => typeof value === "number" && Number.isFinite(value))) {
     logStageFailure("pinecone_embed", response.status, "Unexpected embedding response");
-    throw new Error("Pinecone returned an embedding with an unexpected dimension.");
+    throw new ProviderStageError("pinecone_embed", response.status);
   }
   return values as number[];
 }
@@ -493,7 +500,7 @@ export async function queryIndex(
     host = pineconeHost(config.pineconeIndexHost);
   } catch {
     logStageFailure("pinecone_query", 0, "Invalid index host configuration");
-    throw new Error("Pinecone index host configuration is invalid.");
+    throw new ProviderStageError("pinecone_query", 0);
   }
   const response = await fetchForStage(fetcher, `${host}/query`, {
     method: "POST",
@@ -692,7 +699,7 @@ function llmEndpoint(config: QanoonConfig): string {
     return validateHttpsUrl(config.llmBaseUrl, "LLM_BASE_URL");
   } catch {
     logStageFailure("llm_generate", 0, "Invalid endpoint configuration");
-    throw new Error("LLM endpoint configuration is invalid.");
+    throw new ProviderStageError("llm_generate", 0);
   }
 }
 
@@ -715,7 +722,6 @@ async function callLlm(
     body: JSON.stringify({
       model: config.llmModel,
       messages,
-      temperature: 0.1,
       max_tokens: maxTokens,
     }),
   }, "llm_generate");
@@ -759,7 +765,6 @@ async function* streamLlm(
     body: JSON.stringify({
       model: config.llmModel,
       messages,
-      temperature: 0.1,
       max_tokens: maxTokens,
       stream: true,
     }),
@@ -816,7 +821,7 @@ async function* streamLlm(
             sensitiveContent,
             [config.llmApiKey],
           );
-          throw new Error("LLM stream returned a provider error.");
+          throw new ProviderStageError("llm_generate", response.status);
         }
         const choices = payload.choices;
         const choice = Array.isArray(choices) ? choices[0] as Record<string, unknown> | undefined : undefined;
