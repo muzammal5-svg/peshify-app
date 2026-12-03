@@ -428,9 +428,19 @@ async function fetchForStage(
   stage: DiagnosticStage,
 ): Promise<Response> {
   try {
-    return await fetcher(input, init);
-  } catch {
-    logStageFailure(stage, 0, "Network request failed");
+    // Add timeout for Pinecone calls
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+    
+    const response = await fetcher(input, {
+      ...init,
+      signal: controller.signal,
+    });
+    
+    clearTimeout(timeout);
+    return response;
+  } catch (error) {
+    logStageFailure(stage, 0, error instanceof Error ? error.message : "Network request failed");
     throw new ProviderStageError(stage, 0);
   }
 }
@@ -703,6 +713,37 @@ function llmEndpoint(config: QanoonConfig): string {
   }
 }
 
+function convertToGeminiFormat(messages: Array<{ role: "system" | "user" | "assistant"; content: string }>) {
+  return {
+    contents: messages
+      .filter(m => m.role !== "system") // Gemini doesn't support system role in contents
+      .map(m => ({
+        role: m.role === "assistant" ? "model" : m.role,
+        parts: [{ text: m.content }]
+      }))
+  };
+}
+
+function extractGeminiResponse(payload: Record<string, unknown>): string {
+  const candidates = payload.candidates;
+  if (!Array.isArray(candidates) || !candidates[0]) {
+    throw new Error("No response content from Gemini API");
+  }
+  const candidate = candidates[0] as Record<string, unknown>;
+  const content = candidate.content as Record<string, unknown> | undefined;
+  if (!content) throw new Error("No content in response");
+  const parts = content.parts;
+  if (!Array.isArray(parts) || !parts[0]) {
+    throw new Error("No text parts in response");
+  }
+  const part = parts[0] as Record<string, unknown>;
+  const text = part.text;
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("No text content in response");
+  }
+  return text.trim();
+}
+
 async function callLlm(
   messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
   config: QanoonConfig,
@@ -712,37 +753,53 @@ async function callLlm(
   const sensitiveContent = messages
     .filter(message => message.role !== "system")
     .map(message => message.content);
-  const response = await fetchForStage(fetcher, llmEndpoint(config), {
-    method: "POST",
-    redirect: "error",
-    headers: {
-      Authorization: `Bearer ${config.llmApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: config.llmModel,
-      messages,
-      max_tokens: maxTokens,
-    }),
-  }, "llm_generate");
-  const payload = await responseJson(
-    response,
-    "llm_generate",
-    sensitiveContent,
-    [config.llmApiKey],
-  );
-  const choices = payload.choices;
-  const message = Array.isArray(choices) && choices[0] && typeof choices[0] === "object"
-    ? (choices[0] as Record<string, unknown>).message
-    : null;
-  const content = message && typeof message === "object"
-    ? (message as Record<string, unknown>).content
-    : null;
-  if (typeof content !== "string" || !content.trim()) {
-    logStageFailure("llm_generate", response.status, "No message content");
-    throw new Error("LLM returned no message content.");
+  
+  try {
+    // Convert messages to Gemini format
+    const geminiBody = convertToGeminiFormat(messages);
+    
+    // Add system instruction if present
+    const systemMessage = messages.find(m => m.role === "system")?.content;
+    if (systemMessage) {
+      (geminiBody as Record<string, unknown>).system_instruction = {
+        parts: [{ text: systemMessage }]
+      };
+    }
+    
+    // Build URL with API key parameter
+    const endpoint = llmEndpoint(config);
+    const modelEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${config.llmModel}:generateContent`;
+    const urlWithKey = `${modelEndpoint}?key=${config.llmApiKey}`;
+    
+    const response = await fetchForStage(fetcher, urlWithKey, {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": config.llmApiKey,
+      },
+      body: JSON.stringify({
+        ...geminiBody,
+        generationConfig: {
+          maxOutputTokens: maxTokens,
+        },
+      }),
+    }, "llm_generate");
+    
+    const payload = await responseJson(
+      response,
+      "llm_generate",
+      sensitiveContent,
+      [config.llmApiKey],
+    );
+    
+    const content = extractGeminiResponse(payload);
+    return content;
+  } catch (error) {
+    // Log LLM error but provide informative message
+    logStageFailure("llm_generate", 503, error instanceof Error ? error.message : "LLM service failed");
+    throw new ProviderStageError("llm_generate", 503);
   }
-  return content.trim();
 }
 
 async function* streamLlm(
@@ -754,93 +811,117 @@ async function* streamLlm(
   const sensitiveContent = messages
     .filter(message => message.role !== "system")
     .map(message => message.content);
-  const response = await fetchForStage(fetcher, llmEndpoint(config), {
-    method: "POST",
-    redirect: "error",
-    headers: {
-      Authorization: `Bearer ${config.llmApiKey}`,
-      "Content-Type": "application/json",
-      Accept: "text/event-stream",
-    },
-    body: JSON.stringify({
-      model: config.llmModel,
-      messages,
-      max_tokens: maxTokens,
-      stream: true,
-    }),
-  }, "llm_generate");
-  if (!response.ok) {
-    return await providerErrorResponse(
-      response,
-      "llm_generate",
-      sensitiveContent,
-      [config.llmApiKey],
-    );
-  }
-  if (!response.body) {
-    logStageFailure("llm_generate", response.status, "Empty response stream");
-    throw new Error("LLM returned an empty stream.");
-  }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let pending = "";
-  let done = false;
-  let emittedContent = false;
+  
   try {
-    while (!done) {
-      let result: ReadableStreamReadResult<Uint8Array>;
-      try {
-        result = await reader.read();
-      } catch {
-        logStageFailure("llm_generate", response.status, "Network stream failed");
-        throw new Error("LLM stream failed.");
-      }
-      pending += decoder.decode(result.value, { stream: !result.done });
-      const lines = pending.split(/\r?\n/);
-      pending = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line.startsWith("data:")) continue;
-        const data = line.slice(5).trim();
-        if (data === "[DONE]") {
-          done = true;
-          break;
-        }
-        let payload: Record<string, unknown>;
-        try {
-          payload = JSON.parse(data) as Record<string, unknown>;
-        } catch {
-          logStageFailure("llm_generate", response.status, "Invalid stream response");
-          throw new Error("LLM stream returned invalid data.");
-        }
-        if (payload.error !== undefined) {
-          logStageFailure(
-            "llm_generate",
-            response.status,
-            providerErrorText(payload),
-            sensitiveContent,
-            [config.llmApiKey],
-          );
-          throw new ProviderStageError("llm_generate", response.status);
-        }
-        const choices = payload.choices;
-        const choice = Array.isArray(choices) ? choices[0] as Record<string, unknown> | undefined : undefined;
-        const delta = choice?.delta;
-        const content = delta && typeof delta === "object"
-          ? (delta as Record<string, unknown>).content
-          : null;
-        if (typeof content === "string" && content) {
-          emittedContent = true;
-          yield content;
-        }
-      }
-      if (result.done) break;
+    // Convert messages to Gemini format
+    const geminiBody = convertToGeminiFormat(messages);
+    
+    // Add system instruction if present
+    const systemMessage = messages.find(m => m.role === "system")?.content;
+    if (systemMessage) {
+      (geminiBody as Record<string, unknown>).system_instruction = {
+        parts: [{ text: systemMessage }]
+      };
     }
-  } finally {
-    await reader.cancel().catch(() => undefined);
-  }
+    
+    // Build URL with API key parameter for streaming
+    const modelEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${config.llmModel}:streamGenerateContent`;
+    const urlWithKey = `${modelEndpoint}?key=${config.llmApiKey}`;
+    
+    const response = await fetchForStage(fetcher, urlWithKey, {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": config.llmApiKey,
+      },
+      body: JSON.stringify({
+        ...geminiBody,
+        generationConfig: {
+          maxOutputTokens: maxTokens,
+        },
+      }),
+    }, "llm_generate");
+    
+    if (!response.ok) {
+      return await providerErrorResponse(
+        response,
+        "llm_generate",
+        sensitiveContent,
+        [config.llmApiKey],
+      );
+    }
+    if (!response.body) {
+      logStageFailure("llm_generate", response.status, "Empty response stream");
+      throw new Error("LLM returned an empty stream.");
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = "";
+    let done = false;
+    let emittedContent = false;
+    try {
+      while (!done) {
+        let result: ReadableStreamReadResult<Uint8Array>;
+        try {
+          result = await reader.read();
+        } catch {
+          logStageFailure("llm_generate", response.status, "Network stream failed");
+          throw new Error("LLM stream failed.");
+        }
+        pending += decoder.decode(result.value, { stream: !result.done });
+        const lines = pending.split(/\r?\n/);
+        pending = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          let payload: Record<string, unknown>;
+          try {
+            payload = JSON.parse(line) as Record<string, unknown>;
+          } catch {
+            logStageFailure("llm_generate", response.status, "Invalid stream response");
+            throw new Error("LLM stream returned invalid data.");
+          }
+          if (payload.error !== undefined) {
+            logStageFailure(
+              "llm_generate",
+              response.status,
+              providerErrorText(payload),
+              sensitiveContent,
+              [config.llmApiKey],
+            );
+            throw new ProviderStageError("llm_generate", response.status);
+          }
+          
+          // Extract content from Gemini streaming format
+          const candidates = payload.candidates;
+          if (Array.isArray(candidates) && candidates[0]) {
+            const candidate = candidates[0] as Record<string, unknown>;
+            const content = candidate.content as Record<string, unknown> | undefined;
+            if (content) {
+              const parts = content.parts;
+              if (Array.isArray(parts) && parts[0]) {
+                const part = parts[0] as Record<string, unknown>;
+                const text = part.text;
+                if (typeof text === "string" && text) {
+                  emittedContent = true;
+                  yield text;
+                }
+              }
+            }
+          }
+        }
+        if (result.done) break;
+      }
+    } finally {
+      await reader.cancel().catch(() => undefined);
+    }
   if (!emittedContent) {
     logStageFailure("llm_generate", response.status, "No streamed message content");
+  }
+  } catch (error) {
+    logStageFailure("llm_generate", 503, error instanceof Error ? error.message : "LLM stream failed");
+    throw new ProviderStageError("llm_generate", 503);
   }
 }
 
