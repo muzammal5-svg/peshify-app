@@ -132,13 +132,38 @@ Navigate to: `https://your-production-url.com/qanoon-guide`
 
 - ✅ Code deployed to GitHub (feature/qanoon-guide → main)
 - ✅ Vercel deployment merged to main
-- ⏳ **PENDING:** Set up Pinecone & Gemini API credentials
-- ⏳ **PENDING:** Configure Supabase edge function secrets
+- ✅ Improved error messages in edge function
+- ⏳ **URGENT - BLOCKING:** Set up Pinecone & Gemini API credentials
+- ⏳ **URGENT - BLOCKING:** Configure Supabase edge function secrets
 
-**What's needed from you:**
-1. Pinecone API Key & Index Host
-2. Google Gemini API Key
-3. Confirm database migrations are applied
+---
+
+## 🔴 CURRENT ERROR
+
+**Error:** "Function configuration is missing: PINECONE_API_KEY, PINECONE_INDEX_HOST, LLM_API_KEY"
+
+**Reason:** Supabase Edge Function cannot find these secrets in environment variables.
+
+**What's needed from you (URGENT):**
+1. **PINECONE_API_KEY** - Your Pinecone API Key
+2. **PINECONE_INDEX_HOST** - Your Pinecone Index Host (e.g., `index-name-xxxxx.svc.us-east-1-aws.pinecone.io`)
+3. **LLM_API_KEY** - Your Google Gemini API Key (or OpenAI if configured)
+
+**Note:** These values should already exist if Qanoon Guide was working before code push!
+
+---
+
+## 🚀 QUICK FIX (5 minutes)
+
+1. Go to: **Supabase Dashboard → Functions → qanoon-guide → Settings**
+2. Add these environment variables (Secret):
+   ```
+   PINECONE_API_KEY = <paste-value-here>
+   PINECONE_INDEX_HOST = <paste-value-here>
+   LLM_API_KEY = <paste-value-here>
+   ```
+3. Save & Redeploy
+4. Test: Qanoon Guide should work immediately
 
 ---
 
