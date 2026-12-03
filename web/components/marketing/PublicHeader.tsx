@@ -13,7 +13,6 @@ import {
   Clock,
   MessageSquare,
   Receipt,
-  Sparkles,
   Briefcase,
   BookOpen,
   Building2,
@@ -216,18 +215,13 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
                 )}
               </button>
 
-              {/* Dropdown Card (Centered beneath Features trigger) */}
+              {/* Dropdown */}
               {featuresOpen && (
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-[540px] pt-2 z-50 animate-fade-in-down">
-                  <div className="rounded-2xl border border-white/10 bg-[#0A0E18]/95 backdrop-blur-xl p-3 shadow-2xl space-y-1">
-                    <div className="px-3 py-1.5 border-b border-white/[0.06] flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
-                        Chamber Operations
-                      </span>
-                      <span className="text-[10px] text-zinc-400 font-medium">Core Capabilities</span>
-                    </div>
+                <div className="absolute top-full left-1/2 -translate-x-1/2 w-[480px] pt-3 z-50">
+                  <div className="rounded-xl border border-white/[0.1] bg-[#0C1120] shadow-[0_24px_48px_rgba(0,0,0,0.9)] overflow-hidden">
 
-                    <div className="pt-1 grid grid-cols-2 gap-1">
+                    {/* Grid of links */}
+                    <div className="p-2 grid grid-cols-2 gap-px">
                       {FEATURE_DROPDOWN_ITEMS.map((item) => {
                         const Icon = item.icon;
                         const active = pathname === item.href;
@@ -236,45 +230,46 @@ export function PublicHeader({ overDark = false }: PublicHeaderProps) {
                             key={item.href}
                             href={item.href}
                             className={cn(
-                              "flex items-start gap-3 p-2.5 rounded-xl transition-all duration-150 group",
+                              "flex items-start gap-3 px-3.5 py-3 rounded-lg transition-colors duration-150 group",
                               active
-                                ? "bg-amber-400/10 border border-amber-400/20"
-                                : "hover:bg-white/[0.05] border border-transparent"
+                                ? "bg-white/[0.07]"
+                                : "hover:bg-white/[0.05]"
                             )}
                           >
-                            <div className="w-8 h-8 rounded-lg bg-white/[0.05] text-amber-400 border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 group-hover:border-amber-400/40 transition-all">
-                              <Icon className="w-4 h-4" />
-                            </div>
-                            <div className="space-y-0.5 flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold text-xs text-white group-hover:text-amber-300 transition-colors">
-                                  {item.href === "/features/qanoon-guide/" ? t("marketing.qgNav") : item.title}
-                                </span>
-                                {item.badge && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30">
-                                    {item.href === "/features/qanoon-guide/" ? t("marketing.qgBadgeShort") : item.badge}
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-[11px] text-zinc-400 leading-snug line-clamp-1">
-                              {item.href === "/features/qanoon-guide/" ? t("marketing.qgNavDesc") : item.desc}
-                              </p>
+                            <Icon
+                              className="w-4 h-4 mt-0.5 shrink-0 text-slate-500 group-hover:text-slate-300 transition-colors"
+                              strokeWidth={1.6}
+                            />
+                            <div className="min-w-0">
+                              <span className={cn(
+                                "block text-[13px] font-medium leading-snug transition-colors",
+                                active ? "text-white" : "text-slate-300 group-hover:text-white"
+                              )}>
+                                {item.href === "/features/qanoon-guide/" ? t("marketing.qgNav") : item.title}
+                              </span>
+                              <span className="block text-[11px] text-slate-600 leading-snug mt-0.5 group-hover:text-slate-500 transition-colors line-clamp-1">
+                                {item.href === "/features/qanoon-guide/" ? t("marketing.qgNavDesc") : item.desc}
+                              </span>
                             </div>
                           </Link>
                         );
                       })}
                     </div>
 
-                    <div className="pt-2 border-t border-white/[0.06]">
+                    {/* Footer link */}
+                    <div className="border-t border-white/[0.07] px-4 py-3 flex items-center justify-between">
                       <Link
                         href="/features/"
-                        className="p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] flex items-center justify-between text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors"
+                        className="text-[12px] text-slate-400 hover:text-white transition-colors font-medium flex items-center gap-1.5"
                       >
-                        <span className="flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>All Platform Features &amp; Comparison</span>
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                        View all features
+                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      </Link>
+                      <Link
+                        href="/register/"
+                        className="text-[12px] font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+                      >
+                        Get started free →
                       </Link>
                     </div>
                   </div>

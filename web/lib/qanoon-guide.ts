@@ -128,7 +128,12 @@ async function postAction(
     throw new QanoonFunctionError("auth");
   }
   if (response.status === 429) throw new QanoonFunctionError("limit");
-  if (!response.ok) throw new QanoonFunctionError("service");
+  if (!response.ok) {
+    throw new QanoonFunctionError("service", {
+      stage: "qanoon_guide",
+      status: response.status,
+    });
+  }
   return response;
 }
 
@@ -262,7 +267,17 @@ export async function streamQanoonGuide(
   callbacks: QanoonStreamCallbacks,
 ): Promise<QanoonStreamComplete> {
   const response = await postAction(body, callbacks.signal, callbacks.fetcher);
-  return readQanoonGuideStream(response, callbacks);
+  try {
+    return await readQanoonGuideStream(response, callbacks);
+  } catch (error) {
+    if (error instanceof QanoonFunctionError && error.kind === "service" && !error.diagnostic) {
+      throw new QanoonFunctionError("service", {
+        stage: "qanoon_guide",
+        status: response.status,
+      });
+    }
+    throw error;
+  }
 }
 
 export async function postQanoonGuideAction(

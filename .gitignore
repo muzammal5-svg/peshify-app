@@ -45,3 +45,6 @@ skills-lock.json
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Qanoon Guide Reference (too large for remote)
+docs/qanoon-guide-reference/

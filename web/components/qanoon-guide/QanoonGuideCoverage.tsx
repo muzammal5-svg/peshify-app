@@ -38,7 +38,7 @@ export function QanoonGuideCoverage({ marketing = false }: { marketing?: boolean
         {t("qanoonGuide.coverageLine")}
       </p>
       <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-2">
-        <details className="group min-w-0 rounded-xl border border-border/80 bg-secondary/30 p-3">
+        <details open className="group min-w-0 rounded-xl border border-border/80 bg-secondary/30 p-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qg-gold)] [&::-webkit-details-marker]:hidden">
             <span>{t("qanoonGuide.availableNow")}</span>
             <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />

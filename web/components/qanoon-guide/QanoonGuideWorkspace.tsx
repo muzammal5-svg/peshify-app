@@ -285,7 +285,9 @@ export function QanoonGuideWorkspace() {
       const aborted = caught instanceof DOMException && caught.name === "AbortError";
       if (!aborted) {
         setError(errorKind(caught));
-        setErrorDiagnostic(caught instanceof QanoonFunctionError ? caught.diagnostic ?? null : null);
+        setErrorDiagnostic(caught instanceof QanoonFunctionError && caught.kind === "service"
+          ? caught.diagnostic ?? { stage: "qanoon_guide", status: 0 }
+          : null);
       }
       if (responseChatId) {
         await Promise.all([loadMessages(responseChatId), loadChats()]);
@@ -392,7 +394,9 @@ export function QanoonGuideWorkspace() {
       setError(null);
     } catch (caught) {
       setError(errorKind(caught));
-      setErrorDiagnostic(caught instanceof QanoonFunctionError ? caught.diagnostic ?? null : null);
+      setErrorDiagnostic(caught instanceof QanoonFunctionError && caught.kind === "service"
+        ? caught.diagnostic ?? { stage: "qanoon_guide", status: 0 }
+        : null);
     }
   };
 
@@ -438,65 +442,53 @@ export function QanoonGuideWorkspace() {
               : null;
 
   return (
-    <div className="qg-shell min-w-0 space-y-5">
-      <header className="qg-hero flex min-w-0 flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-4 sm:px-6 sm:py-5">
+    <div className="qg-shell min-w-0 space-y-4">
+
+      {/* ── Page header ── */}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--qg-gold)]/25 bg-[var(--qg-gold)]/10">
-            <QanoonGuideMark className="h-8 w-8" />
-          </span>
+          <QanoonGuideMark className="h-7 w-7 shrink-0 qg-mark" />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="qg-gold-text text-xl font-bold tracking-tight sm:text-2xl">{t("qanoonGuide.title")}</h1>
-              <span className="rounded-full border border-[var(--qg-gold)]/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--qg-gold)]">{t("qanoonGuide.beta")}</span>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h1 className="qg-gold-text text-lg font-bold tracking-tight sm:text-xl">{t("qanoonGuide.title")}</h1>
+              <span className="rounded-full border border-[var(--qg-gold)]/30 px-2 py-0.5 text-[10px] font-semibold text-[var(--qg-gold)] leading-none">{t("qanoonGuide.statusPill")}</span>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t("qanoonGuide.subtitle")}</p>
+            <p className="text-xs text-muted-foreground leading-snug mt-0.5 hidden sm:block">{t("qanoonGuide.subtitle")}</p>
           </div>
         </div>
-        <span className="rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-xs font-medium text-muted-foreground">{t("qanoonGuide.statusPill")}</span>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <LangSwitcher compact />
-          <Button
+          <button
             type="button"
-            variant="secondary"
-            size="sm"
-            leftIcon={<Settings2 className="h-4 w-4" />}
-            aria-expanded={settingsOpen}
             onClick={() => setSettingsOpen(open => !open)}
+            aria-expanded={settingsOpen}
+            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-medium transition-colors ${settingsOpen ? "border-border bg-secondary text-foreground" : "border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary"}`}
           >
-            {t("qanoonGuide.settings")}
-          </Button>
-          <Button
+            <Settings2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{t("qanoonGuide.settings")}</span>
+          </button>
+          <button
             type="button"
-            size="sm"
-            leftIcon={<Plus className="h-4 w-4" />}
-            disabled={streaming}
             onClick={beginNewChat}
+            disabled={streaming}
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--qg-gold)] text-[var(--qg-gold-contrast)] text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {t("qanoonGuide.newChat")}
-          </Button>
+            <Plus className="h-3.5 w-3.5" />
+            <span>{t("qanoonGuide.newChat")}</span>
+          </button>
         </div>
-      </header>
-      <QanoonGuideCoverage />
+      </div>
 
-      {showWelcome && (
-        <aside className="flex items-start gap-3 rounded-xl border border-[var(--qg-gold)]/25 bg-[var(--qg-gold)]/5 px-4 py-3 text-sm" role="note">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--qg-gold)]" />
-          <p className="min-w-0 flex-1 text-muted-foreground">{t("qanoonGuide.welcome")}</p>
-          <button type="button" className="rounded-md px-2 py-1 text-xs font-semibold text-foreground hover:bg-secondary" onClick={() => { dismissQanoonGuideWelcome(); setShowWelcome(false); }}>{t("qanoonGuide.dismiss")}</button>
-        </aside>
-      )}
-
+      {/* ── Settings panel ── */}
       {settingsOpen && (
-        <Card className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-border/80 bg-card p-4 grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-medium text-muted-foreground">
             <span className="mb-1.5 block">{t("qanoonGuide.responseLanguage")}</span>
             <select
               className="input min-h-[44px]"
               value={responseLanguage}
               onChange={event => {
-                if (isResponseLanguage(event.target.value)) {
-                  setResponseLanguage(event.target.value);
-                }
+                if (isResponseLanguage(event.target.value)) setResponseLanguage(event.target.value);
               }}
             >
               <option value="auto">{t("qanoonGuide.languageAuto")}</option>
@@ -518,8 +510,26 @@ export function QanoonGuideWorkspace() {
               <option value="detailed">{t("qanoonGuide.lengthDetailed")}</option>
             </select>
           </label>
-        </Card>
+        </div>
       )}
+
+      {/* ── Welcome notice (dismissible) ── */}
+      {showWelcome && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-secondary/40 px-3.5 py-2.5 text-xs" role="note">
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <p className="min-w-0 flex-1 text-muted-foreground leading-relaxed">{t("qanoonGuide.welcome")}</p>
+          <button
+            type="button"
+            className="shrink-0 text-muted-foreground hover:text-foreground transition-colors p-0.5"
+            onClick={() => { dismissQanoonGuideWelcome(); setShowWelcome(false); }}
+            aria-label={t("qanoonGuide.dismiss")}
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <QanoonGuideCoverage />
 
       {errorMessage && (
         <div
@@ -534,7 +544,9 @@ export function QanoonGuideWorkspace() {
             </span>
           )}
           {error === "service" && errorDiagnostic && (
-            <span className="w-full text-xs opacity-75">{errorDiagnostic.stage} · HTTP {errorDiagnostic.status}</span>
+            <span className="w-full text-xs opacity-75">
+              {errorDiagnostic.stage} · {errorDiagnostic.status > 0 ? `HTTP ${errorDiagnostic.status}` : t("qanoonGuide.noHttpStatus")}
+            </span>
           )}
           {error === "auth" && (
             <a className="font-semibold underline underline-offset-2" href="/auth/sign-in/">
@@ -737,14 +749,14 @@ export function QanoonGuideWorkspace() {
                     />
                   ))}
                   {pendingUserMessage && (
-                    <div key={pendingUserMessage.id} className="ms-auto max-w-[92%] rounded-2xl rounded-ee-sm bg-primary px-4 py-3 text-sm text-primary-foreground sm:max-w-[85%]" dir="auto">
+                    <div key={pendingUserMessage.id} className="qg-user-message ms-auto max-w-[92%] rounded-2xl rounded-ee-sm px-4 py-3 text-sm sm:max-w-[85%]" dir="auto">
                       {pendingUserMessage.content}
                     </div>
                   )}
                   {streamingAnswer !== null && (
                     <div className="max-w-[96%] space-y-2 rounded-2xl border border-border bg-secondary/60 px-4 py-3 sm:max-w-[90%]">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-                        <Sparkles className="h-4 w-4" />
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[var(--qg-gold)]">
+                        <Sparkles className="h-4 w-4 text-[var(--qg-gold)]" />
                         {t("qanoonGuide.title")}
                       </div>
                       <div aria-live="polite">{streamingAnswer ? <AnswerMarkdown content={streamingAnswer} sources={[]} onSelectSource={() => undefined} /> : <span className="qg-typing" aria-label={t("qanoonGuide.thinking")}><i /><i /><i /></span>}</div>
@@ -754,72 +766,84 @@ export function QanoonGuideWorkspace() {
               )}
             </div>
 
-            <form onSubmit={sendQuestion} className="qg-composer border-t border-border/80 bg-card p-3 sm:p-4">
-              <div className="mb-2 flex flex-wrap items-center gap-2">
+            <form onSubmit={sendQuestion} className="border-t border-border/60 bg-card px-3 py-3 sm:px-4 sm:py-3.5">
+
+              {/* ── Top toolbar: Search within + Stop ── */}
+              <div className="mb-2.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium ${lawFilter ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground hover:text-foreground"}`}
+                  className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors ${lawFilter ? "border-primary/50 bg-primary/10 text-primary" : "border-border/70 bg-secondary/60 text-muted-foreground hover:text-foreground hover:border-border"}`}
                   aria-expanded={lawFilterOpen}
                   onClick={() => setLawFilterOpen(open => !open)}
                 >
-                  <BookOpen className="h-3.5 w-3.5" />
+                  <BookOpen className="h-3 w-3 shrink-0" />
                   {t("qanoonGuide.searchWithin")}
                   {lawFilter && <span className="max-w-28 truncate">{lawFilter}</span>}
                 </button>
                 {streaming && (
-                  <Button type="button" size="xs" variant="secondary" leftIcon={<Square className="h-3 w-3" />} onClick={stopGeneration}>
+                  <button
+                    type="button"
+                    onClick={stopGeneration}
+                    className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-border/70 bg-secondary/60 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <Square className="h-3 w-3 shrink-0" />
                     {t("qanoonGuide.stop")}
-                  </Button>
+                  </button>
                 )}
               </div>
+
+              {/* ── Law filter input ── */}
               {lawFilterOpen && (
-                <div className="mb-2 max-w-md">
+                <div className="mb-2.5">
                   <Input
                     aria-label={t("qanoonGuide.searchWithin")}
                     placeholder={t("qanoonGuide.searchWithinPlaceholder")}
                     value={lawFilter}
                     maxLength={500}
                     onChange={event => setLawFilter(event.target.value)}
-                    className="min-h-10 text-sm"
+                    className="min-h-9 text-sm"
                   />
                 </div>
               )}
-              <div className="flex items-end gap-2">
+
+              {/* ── Composer box ── */}
+              <div className="relative rounded-xl border border-border/80 bg-secondary/30 focus-within:border-border focus-within:bg-card transition-colors">
                 <Textarea
                   aria-label={t("qanoonGuide.composerPlaceholder")}
                   placeholder={t("qanoonGuide.composerPlaceholder")}
                   value={draft}
                   onChange={event => setDraft(event.target.value)}
-                  rows={2}
+                  rows={3}
                   maxLength={2000}
                   autoRtl
-              className="qg-input min-h-[48px] max-h-40 resize-y text-sm"
-              onKeyDown={event => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
+                  className="w-full resize-none border-0 bg-transparent px-4 pt-3.5 pb-12 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0 min-h-[96px] max-h-48"
+                  onKeyDown={event => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
                   disabled={streaming}
                 />
-                <Button
-                  type="submit"
-                  size="md"
-                  className="shrink-0"
-                  aria-label={t("qanoonGuide.send")}
-                  title={t("qanoonGuide.send")}
-                  disabled={streaming || !draft.trim()}
-                  leftIcon={<Send className="h-4 w-4" />}
-                >
-                  <span className="hidden sm:inline">{t("qanoonGuide.send")}</span>
-                </Button>
+                {/* Send button — anchored bottom-right inside the box */}
+                <div className="absolute bottom-2.5 right-2.5 flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground/60 hidden sm:block select-none">
+                    {draft.length > 0 ? `${draft.length}/2000` : "Enter ↵ to send"}
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={streaming || !draft.trim()}
+                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[var(--qg-gold)] text-[var(--qg-gold-contrast)] text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{t("qanoonGuide.send")}</span>
+                  </button>
+                </div>
               </div>
-              <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] leading-5 text-muted-foreground">
-                <span>{t("qanoonGuide.avoidClientNames")}</span>
-                <span>{draft.length}/2000 · {t("qanoonGuide.enterToSend")}</span>
-              </p>
-              <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-                {t("qanoonGuide.disclaimer")}
+
+              {/* ── Disclaimer ── */}
+              <p className="mt-2 text-[11px] text-muted-foreground/70 leading-relaxed">
+                {t("qanoonGuide.avoidClientNames")} {t("qanoonGuide.disclaimer")}
               </p>
             </form>
           </Card>
@@ -902,10 +926,10 @@ function MessageCard({
           </div>
         </div>
       ) : (
-        <div className={`rounded-2xl px-4 py-3 ${isUser ? "bg-primary text-primary-foreground" : "border border-border bg-secondary/60"}`}>
+        <div className={`rounded-2xl px-4 py-3 ${isUser ? "qg-user-message" : "border border-border bg-secondary/60"}`}>
           {!isUser && (
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary">
-              <Sparkles className="h-4 w-4" />
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--qg-gold)]">
+              <Sparkles className="h-4 w-4 text-[var(--qg-gold)]" />
               {t("qanoonGuide.title")}
             </div>
           )}

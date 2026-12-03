@@ -1,9 +1,14 @@
-const DEFAULT_ALLOWED_ORIGIN = "http://localhost:3000";
+// Local Qanoon Guide development may run on either Next.js port.
+const LOCAL_DEVELOPMENT_ORIGINS = [
+  "http://localhost:3000",
+  "http://localhost:3001",
+];
 
 export function createCorsHeaders(request: Request, configuredOrigins?: string): Headers {
-  const allowedOrigins = configuredOrigins === undefined
-    ? [DEFAULT_ALLOWED_ORIGIN]
-    : configuredOrigins.split(",").map(origin => origin.trim()).filter(Boolean);
+  const configured = configuredOrigins?.split(",").map(origin => origin.trim()).filter(Boolean) ?? [];
+  // Keep exact-origin matching; configured production origins are added to the
+  // small, explicit localhost development allowlist.
+  const allowedOrigins = [...new Set([...LOCAL_DEVELOPMENT_ORIGINS, ...configured])];
   const headers = new Headers({
     "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",

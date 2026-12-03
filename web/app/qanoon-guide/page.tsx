@@ -11,7 +11,7 @@ export default function QanoonGuidePage() {
   const { t } = useTranslation();
 
   return (
-    <AppShell pageTitle={t("qanoonGuide.title")} pageSubtitle={t("qanoonGuide.subtitle")}>
+    <AppShell>
       {QANOON_GUIDE_ENABLED ? (
         <RouteGuard>
           <QanoonGuideWorkspace />

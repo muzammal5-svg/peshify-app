@@ -49,7 +49,7 @@
     "invalidOtp": "غلط یا میعاد ختم OTP۔",
     "networkError": "نیٹ ورک خرابی۔ کنکشن چیک کریں۔",
     "emailPlaceholder": "counsel@diarylex.com",
-    "phonePlaceholder": "+92 332 3055502"
+    "phonePlaceholder": "+92 341 7359571"
   },
   "dashboard": {
     "greeting": "{{time}} بخیر، {{name}}",
@@ -225,7 +225,7 @@
     "help": "مدد اور سپورٹ",
     "logout": "لاگ آؤٹ",
     "version": "ورژن {{version}}",
-    "helpText": "رابطہ: support@diarylex.com",
+    "helpText": "رابطہ: supportdiarylex@gmail.com",
     "helpTitle": "مدد اور سپورٹ",
     "emailSupport": "ای میل سپورٹ"
   },
@@ -318,6 +318,7 @@
     "notSignedIn": "آپ کا سیشن فعال نہیں رہا۔ جاری رکھنے کے لیے دوبارہ لاگ ان کریں۔",
     "dailyLimit": "آپ کی روزانہ قانون گائیڈ کی حد پوری ہو گئی ہے۔ کل دوبارہ کوشش کریں۔",
     "serviceUnavailable": "جواب کی سروس دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔",
+    "noHttpStatus": "HTTP اسٹیٹس موصول نہیں ہوا (نیٹ ورک یا اسٹریم کی خرابی)",
     "emptyQuestion": "پہلے سوال درج کریں۔",
     "actionFailed": "یہ کارروائی مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
     "law": "قانون",

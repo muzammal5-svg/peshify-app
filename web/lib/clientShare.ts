@@ -28,7 +28,7 @@ export interface DocumentShareData {
 }
 
 /**
- * Normalizes any phone number into WhatsApp format (digits only, e.g. 923323055502)
+ * Normalizes any phone number into WhatsApp format (digits only, e.g. 923417359571)
  */
 export function cleanWhatsAppNumber(phone?: string | null): string {
   if (!phone) return "";

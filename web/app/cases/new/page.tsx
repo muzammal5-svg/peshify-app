@@ -237,7 +237,7 @@ function NewCasePage() {
               <div key={i} className="p-3 rounded-xl bg-muted/40 border border-border">
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
-                    Write Down the Colum {customCols.length > 1 ? `#${i + 1}` : ""}
+                    Custom Column {customCols.length > 1 ? `#${i + 1}` : ""}
                   </label>
                   <button
                     type="button"

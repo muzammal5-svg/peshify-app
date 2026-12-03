@@ -144,9 +144,9 @@ const jsonLd = {
       "founder": { "@id": SITE_URL("/#founder") },
       "contactPoint": {
         "@type": "ContactPoint",
-        "telephone": "+92-332-3055502",
+        "telephone": "+92-341-7359571",
         "contactType": "customer support",
-        "email": "support@diarylex.com",
+        "email": "supportdiarylex@gmail.com",
         "availableLanguage": ["en"],
       },
     },

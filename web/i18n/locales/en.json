@@ -49,7 +49,7 @@
     "invalidOtp": "Invalid or expired OTP.",
     "networkError": "Network error. Check your connection.",
     "emailPlaceholder": "counsel@diarylex.com",
-    "phonePlaceholder": "+92 332 3055502"
+    "phonePlaceholder": "+92 341 7359571"
   },
   "dashboard": {
     "greeting": "Good {{time}}, {{name}}",
@@ -261,7 +261,7 @@
     "help": "Help & Support",
     "logout": "Logout",
     "version": "Version {{version}}",
-    "helpText": "Contact support at support@diarylex.com",
+    "helpText": "Contact support at supportdiarylex@gmail.com",
     "helpTitle": "Help & Support",
     "emailSupport": "Email Support"
   },
@@ -354,6 +354,7 @@
     "notSignedIn": "Your session is no longer active. Sign in again to continue.",
     "dailyLimit": "You have reached the daily Qanoon Guide limit. Try again tomorrow.",
     "serviceUnavailable": "The answering service is unavailable. Please try again later.",
+    "noHttpStatus": "No HTTP status received (network or stream error)",
     "emptyQuestion": "Enter a question first.",
     "actionFailed": "We could not complete that action. Please try again.",
     "law": "Law",
@@ -966,7 +967,7 @@
     "emailLabel": "Email Address",
     "emailPlaceholder": "your@email.com",
     "phone": "Phone Number",
-    "phonePlaceholder": "+92 332 3055502",
+    "phonePlaceholder": "+92 341 7359571",
     "subject": "Subject",
     "generalInquiry": "General Inquiry",
     "billing": "Billing",

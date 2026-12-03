@@ -7,7 +7,10 @@ export const clientStep1Schema = z.object({
   cnic:                z
     .string()
     .optional()
-    .refine(v => !v || v.length >= 3, { message: "Enter a valid National ID / CNIC" }),
+    .refine(
+      v => !v || /^\d{5}-\d{7}-\d$/.test(v),
+      { message: "Enter a valid CNIC in format 35201-1234567-1" }
+    ),
   phone:               z
     .string()
     .min(1, "Phone is required")

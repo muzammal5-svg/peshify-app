@@ -18,9 +18,9 @@ export const SITE = {
   legalName: "DiaryLex Technologies Ltd.",
   tagline: "Intelligent Case Management & Court Hearing Diary for Modern Law Practices",
   domain: new URL(SITE_ORIGIN).hostname,
-  whatsapp: "+92 332 3055502", // Legal operations help line / WhatsApp
-  phone: "+92 332 3055502",
-  email: "support@diarylex.com",
+  whatsapp: "+92 341 7359571", // Legal operations help line / WhatsApp
+  phone: "+92 341 7359571",
+  email: "supportdiarylex@gmail.com",
   trialDays: 0,
   social: { twitter: "https://twitter.com/diarylex", linkedin: "https://linkedin.com/company/diarylex" },
   /** Set to true only after real reviews are added */
