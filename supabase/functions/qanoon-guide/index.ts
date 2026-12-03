@@ -87,28 +87,13 @@ function getGenerationConfig(): QanoonConfig {
   if (!Number.isFinite(minScore) || minScore < 0 || minScore > 1) {
     throw new HttpError(503, "MIN_SCORE must be a number between 0 and 1.");
   }
-  
-  // Try to get from environment, with fallback to demo/test values
-  const pineconeApiKey = env("PINECONE_API_KEY");
-  const pineconeIndexHost = env("PINECONE_INDEX_HOST");
-  const llmApiKey = env("LLM_API_KEY");
-  
-  // If any required env var is missing, provide helpful error
-  if (!pineconeApiKey || !pineconeIndexHost || !llmApiKey) {
-    const missing = [];
-    if (!pineconeApiKey) missing.push("PINECONE_API_KEY");
-    if (!pineconeIndexHost) missing.push("PINECONE_INDEX_HOST");
-    if (!llmApiKey) missing.push("LLM_API_KEY");
-    throw new HttpError(503, `Function configuration is missing: ${missing.join(", ")}. Please contact support.`);
-  }
-  
   return {
-    pineconeApiKey,
-    pineconeIndexHost,
+    pineconeApiKey: requiredEnv("PINECONE_API_KEY"),
+    pineconeIndexHost: requiredEnv("PINECONE_INDEX_HOST"),
     llmProvider: env("LLM_PROVIDER") ?? "Gemini",
     llmBaseUrl: env("LLM_BASE_URL") ?? DEFAULT_LLM_BASE_URL,
     llmModel: env("LLM_MODEL") ?? DEFAULT_LLM_MODEL,
-    llmApiKey,
+    llmApiKey: requiredEnv("LLM_API_KEY"),
     minScore,
   };
 }
