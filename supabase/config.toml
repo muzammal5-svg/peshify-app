@@ -34,7 +34,8 @@ enable_signup = false
 enable_confirmations = false
 
 [functions.send-push]
-verify_jwt = true
+# User requests are validated in the function; DB dispatches use a Vault-backed token.
+verify_jwt = false
 
 [functions.qanoon-guide]
 verify_jwt = true

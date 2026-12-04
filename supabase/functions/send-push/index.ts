@@ -98,7 +98,11 @@ Deno.serve(async request => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const authorization = request.headers.get("Authorization") ?? "";
-  if (!supabaseUrl || !anonKey || !serviceRoleKey || !authorization.startsWith("Bearer ")) {
+  const dispatchToken = Deno.env.get("PUSH_DISPATCH_TOKEN");
+  const isInternalDispatch = Boolean(dispatchToken)
+    && request.headers.get("x-push-dispatch-token") === dispatchToken;
+  if (!supabaseUrl || !anonKey || !serviceRoleKey
+    || (!authorization.startsWith("Bearer ") && !isInternalDispatch)) {
     return Response.json({ error: "Push service is not configured or request is unauthorized." }, { status: 401, headers: corsHeaders });
   }
 
@@ -112,7 +116,7 @@ Deno.serve(async request => {
   });
 
   let callerId: string | null = null;
-  if (!isServiceRole) {
+  if (!isServiceRole && !isInternalDispatch) {
     const { data, error } = await callerClient.auth.getUser();
     if (error || !data.user) {
       return Response.json({ error: "A valid user session is required." }, { status: 401, headers: corsHeaders });
@@ -187,9 +191,9 @@ Deno.serve(async request => {
     tokensByUser.set(row.user_id, entries);
   }
 
-  const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
+  const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY") ?? Deno.env.get("NEXT_PUBLIC_VAPID_PUBLIC_KEY");
   const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
-  const vapidSubject = Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@mzm.pk";
+  const vapidSubject = Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@dailydiary-mzm.com";
   if (vapidPublic && vapidPrivate) webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
 
   const firebaseProjectId = Deno.env.get("FIREBASE_PROJECT_ID");
